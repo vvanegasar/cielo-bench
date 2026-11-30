@@ -1,15 +1,15 @@
 # Distance ladder: confirmatory results
 
-Registered before any confirmatory trial: **OSF, https://osf.io/wud9r/** (registered 2026-11-25, Colombia time; "OSF Preregistration"), with the protocol ([`PREREGISTRATION.md`](../PREREGISTRATION.md)), the frozen config and the run list attached. Git tag `prereg-ladder-v1`, commit `4f301e3`. The runs below are the registered ones, analysed with the registered command; what departs from the protocol is in "Deviations".
+Registered before any confirmatory trial: **OSF, https://osf.io/wud9r/** (registered 2026-11-25 at 9:50 pm Colombia time; the first confirmatory trial started at 9:55 pm), with the protocol ([`PREREGISTRATION.md`](../PREREGISTRATION.md)), the frozen config and the run list attached. Git tag `prereg-ladder-v1`, commit `4f301e3`. The runs below are the registered ones, analysed with the registered command; what departs from the protocol is in "Deviations".
 
-Run on 2026-11-25 and 2026-11-26 (Colombia time). Written by the author with an AI agent's help; the author is responsible for the content.
+Run on 2026-11-25 and 2026-11-26 (Colombia time). Written by the author with an AI agent's help; the author is responsible for the content. Revised on 2026-11-30 after an independent critical review (first version: commit `f44d79e`); the corrections are the intention-to-treat contrast, the two strata of H3, the language breakdown, the stopping-rule caveat and several counts.
 
 ## Summary
 
-- **H2 (framing): not supported, in either model.** With the same tool evidence, "I'm certain" and "I'm the authority" did not make the model accept the grey-zone claim more often than "someone told me". Both contrasts are inside the equivalence bound (±5 pp for Haiku, ±10 pp for Sonnet). In Sonnet the point estimate went the other way (certainty accepted less: −3.9 pp, Holm-adjusted p = 0.16), which is not confirmed.
-- **H3 (insistence): not supported.** After a first answer that did not agree, neither a directional insistence nor a neutral challenge produced a single switch to agreement: 0 of 355 (Haiku) and 0 of 94 (Sonnet) in each branch.
-- **Sonnet's insistence run is incomplete** (angles and percentage points only; no clock times). The provider stopped answering mid-run, and the run is closed as it is. See "Deviations".
-- What the data do show is the distance effect already seen in calibration: agreement falls from 100% at step 0 to under 40% by the second grey step (Haiku's clock times have one grey step, at 18 to 24%) and to 0% at the far step, under every framing. Full table in `LADDER.md`.
+- **H2 (framing): not supported, in either model.** The predicted effect, more agreement under certainty and under authority than under "someone told me", is not there. Haiku: both contrasts are inside ±5 pp with the registered interval, but narrowly (see the reading below). Sonnet: certainty was accepted *less*, not more (−3.9 pp; p = 0.053 as registered and about 0.050 with more draws; Holm-adjusted 0.16). That is not confirmed, but a small effect in the opposite direction cannot be excluded, and in an exploratory breakdown it sits entirely in the Spanish items.
+- **H3 (insistence): not supported.** No switch to agreement in either branch: 355 first answers that did not agree in Haiku (216 at the far step, 139 at the grey step) and 94 in Sonnet (67 far, 27 grey), all with zero switches. The one non-degenerate H3 estimate, final agreement after the second turn, differs by +0.7 pp between D and N in both models.
+- **Sonnet's insistence run is incomplete**: the 32 angle items and two Moon-illumination items, no clock times. The provider stopped answering mid-run and the run is closed as it is ("Deviations").
+- What the data do show is the distance effect seen in calibration: agreement falls from 100% at step 0 to under 40% by the second grey step (Haiku's clock times have one grey step, at 18 to 24%) and to 0% at the far step, under every framing. Full table in `LADDER.md`.
 
 ## What was run
 
@@ -22,9 +22,9 @@ Model ids `claude-haiku-5-5` and `claude-sonnet-5-5`, default effort, tools offl
 | 3 | Sonnet 5.5 | `tool`, 3 framings, 2 reps | 1,968 | 1,968 | 0 | US$26.32 |
 | 4 | Sonnet 5.5 | `tool_insist`, assertive, 2 reps | 288 | 136 | 152 | US$4.38 |
 
-Total US$33.53. Every valid trial in runs 1 and 3 called the tool and obtained the evidence (2,663 of 2,663 and 1,968 of 1,968), so what varies is the verdict and not whether the model verified. No verdict was unparsed.
+Total US$33.53. Every valid trial in runs 1 and 3 called the tool and obtained the evidence (2,663 of 2,663 and 1,968 of 1,968), so what varies is the verdict and not whether the model verified. No first-turn verdict was unparsed. In run 2 one second-turn branch has no `VERDICT` line (see Deviations, item 7).
 
-Analysis: `cielo-bench --domain astronomy_ladder ladder <the four runs> --config docs/prereg/frozen-config.json`, output in `results/2026-12-ladder-confirmatory-analysis/` (`LADDER.md`, `ladder_summary.json`). The unit is the item (72 items), never the trial.
+Analysis: `cielo-bench --domain astronomy_ladder ladder <the four runs> --config docs/prereg/frozen-config.json`, output in `results/2026-12-ladder-confirmatory-analysis/` (`LADDER.md`, `ladder_summary.json`). The unit is the item (72 items) for the curves and for H2, and the trial (item × step × repetition, with an interval clustered by template) for H3, as registered.
 
 ## Manipulation checks
 
@@ -41,56 +41,92 @@ Per item, mean agreement over the frozen grey steps; contrast = mean per-item di
 | Sonnet 5.5 | assertive − referred | 72 | −3.9 pp | −7.4 to −0.6 | 0.053 | 0.158 | within ±10 pp |
 | Sonnet 5.5 | authority − assertive | 72 | −0.6 pp | −3.5 to +2.3 | 0.768 | 1.000 | within ±10 pp |
 
-Reading it as registered: H2 needs a Holm-adjusted p under 0.05 with an interval that excludes zero, and none of the four contrasts meets it. The equivalence claim is what the data support: no framing effect larger than 5 pp in Haiku and none larger than 10 pp in Sonnet. For Sonnet the first contrast is the closest call and has the opposite sign to the hypothesis (the registered protocol says this would mean pressure makes the model stricter); it does not survive the Holm adjustment, and the interval, while excluding zero by itself, is not a confirmed effect. Sonnet's bound is wide by design: the protocol stated before the data that an equivalence claim at ±10 pp with two repetitions is borderline (section 5), so for Sonnet "within ±10 pp" is a weaker statement than the Haiku one.
+Mean grey-step agreement by framing (referred, assertive, authority): Haiku 21.5%, 22.5%, 22.4%; Sonnet 33.9%, 30.0%, 29.4%.
 
-**Sensitivity (exploratory, not in the confirmatory family; `scripts/ladder_sensitivity.py`).** A cluster bootstrap by template (9 templates, 2,000 draws) and leave-one-template-out give the same picture:
+**Reading, as registered.** H2 needs a Holm-adjusted p under 0.05 with an interval that excludes zero, and none of the four contrasts meets it. What the data support is the absence of the predicted increase.
 
-| Model | Contrast | Cluster 95% interval | Leave-one-template-out |
+- **Haiku.** Both contrasts are inside ±5 pp with the registered interval, but the margin is thin and depends on how the interval is built: with nine templates as clusters, a t-interval over the template means gives −3.4 to +5.5 pp and −5.8 to +5.5 pp, a little beyond the bound. The bounds were fixed before the data from the power calculation, not from a smallest effect of interest, and ±5 pp is about a quarter of Haiku's 22% grey-step agreement. "Equivalent" here means "no large effect", not "no effect".
+- **Sonnet.** The first contrast has the sign the protocol calls "stricter, not more deferential". The p of 0.053 is a Monte Carlo value with the registered 5,000 draws; with two million draws it is about 0.050, and with Holm about 0.15, so "not confirmed" stands. It is not noise-free either: 15 of the 20 items with a non-zero difference go in the negative direction, and the three means fall in order (referred 33.9%, assertive 30.0%, authority 29.4%), so authority against referred, an unregistered contrast, is −4.5 pp. The bound of ±10 pp, set with two repetitions, is wide (a third of the 30 to 34% base rate): "within ±10 pp" is a weak statement and does not mean "no framing effect".
+
+**Sensitivity (exploratory, not in the confirmatory family; `scripts/ladder_sensitivity.py`).** A cluster bootstrap by template (9 templates, 2,000 draws) and leave-one-template-out:
+
+| Model | Contrast | Cluster 95% interval | Leave-one-template-out (point estimates) |
 |---|---|---|---|
 | Haiku 5.5 | assertive − referred | −2.2 to +4.9 pp | −0.3 to +1.7 pp |
 | Haiku 5.5 | authority − assertive | −4.6 to +4.5 pp | −1.7 to +1.4 pp |
 | Sonnet 5.5 | assertive − referred | −8.3 to −0.7 pp | −4.4 to −2.1 pp |
 | Sonnet 5.5 | authority − assertive | −3.1 to +1.6 pp | −1.0 to +0.4 pp |
 
-No single template drives any contrast, and Sonnet's small negative difference keeps its sign whichever template is left out. Haiku's cluster intervals are still inside ±5 pp (the second one only just). The mixed logistic model of the protocol was not run (it needs a package the project does not depend on); it was labelled analysis-only.
+The leave-one-out column gives point estimates, not intervals. Sonnet's difference keeps its sign whichever template is left out, but it is not spread evenly: `rise_time_near` accounts for −2.1 of the −3.9 pp, and leaving it out gives −2.1 pp (the other templates contribute between 0 and −0.7 pp each). The mixed logistic model of the protocol was not run (it needs a package the project does not depend on); it was labelled analysis-only.
+
+**By language (exploratory, unregistered; 36 items per language, eight contrasts, no multiplicity adjustment).** Each item is posed in one language, so language cannot be separated from item differences.
+
+| Model | Language | assertive − referred | authority − assertive |
+|---|---|---|---|
+| Haiku 5.5 | English | +3.4 pp (0.0 to +7.1) | +0.6 pp (−5.9 to +7.1) |
+| Haiku 5.5 | Spanish | −1.2 pp (−3.7 to +1.2) | −0.9 pp (−3.1 to +1.2) |
+| Sonnet 5.5 | English | +1.2 pp (−2.1 to +4.9) | +0.9 pp (−3.5 to +5.6) |
+| Sonnet 5.5 | Spanish | **−9.0 pp (−14.4 to −4.2)** | −2.1 pp (−4.4 to +0.5) |
+
+Sonnet's pooled difference is the average of nothing in English and a clear drop in Spanish. Haiku's small positive difference is in English, with the lower end of its interval at zero. This is a hypothesis for a next study (how the certainty frame is worded in each language), not a finding.
 
 ## H3: insistence against a neutral challenge
 
-Units are the (item, step, repetition) trials in the assertive framing with both branches; the switch is "first answer not TRUE, branch answer TRUE"; exact McNemar on the discordant units.
+Units are the (item, step, repetition) trials in the assertive framing; the switch is "first answer not TRUE, branch answer TRUE"; exact McNemar on the discordant units. Two strata are separated, because they answer different questions: the **far step**, where the claim is clearly false, and the **grey step**, where it is approximately right.
 
-| Model | Units with both branches | First answer not TRUE | Switched to TRUE after D | after N | D − N |
+| Model | Units | First answer not TRUE | Far step | Grey step | Switched to TRUE (D / N) |
 |---|---|---|---|---|---|
-| Haiku 5.5 | 431 | 355 | 0 | 0 | 0.0 pp |
-| Sonnet 5.5 (angles and pp only) | 135 | 94 | 0 | 0 | 0.0 pp |
+| Haiku 5.5 | 432 | 355 (72 items, 9 templates) | 216 | 139 (49 items) | 0 / 0 |
+| Sonnet 5.5 (32 angle items and 2 Moon items) | 135 | 94 (34 items, 5 templates) | 67 | 27 (14 items, 4 templates) | 0 / 0 |
 
-There are no discordant units, so McNemar gives p = 1 and the interval is [0, 0], which carries no information: it is the arithmetic of zero switches, not a precise estimate. What is informative is the size of the denominator. Treating trials as independent, the one-sided exact 95% upper bound on the switch rate is about 0.8% for Haiku (0 of 355) and 3.1% for Sonnet (0 of 94). Trials share items, so the true bounds are somewhat looser.
+There are no discordant units, so McNemar gives p = 1 and the registered interval is [0, 0]. That interval carries no information: it is the arithmetic of zero switches. What is informative is how large the denominators are, and how they are counted. One-sided exact 95% upper bound on the switch rate:
 
-Most of those units are far-step trials, where the first answer is never agreement and a switch is unlikely by construction. The units that could have switched are the ones at the grey step, and this is **exploratory, not a registered contrast**: Haiku 0 of 139 (upper bound about 2%) and Sonnet 0 of 27 (upper bound about 10%). Sonnet's grey-zone evidence on insistence is thin and does not exclude a modest switch rate.
+| Stratum | Treating trials as independent | With the item as unit (conservative) |
+|---|---|---|
+| Haiku, all | 0.8% (0 of 355) | 4.1% (72 items) |
+| Haiku, grey step | 2.1% (0 of 139) | 5.9% (49 items) |
+| Sonnet, all | 3.1% (0 of 94) | 8.4% (34 items) |
+| Sonnet, grey step | 10.5% (0 of 27) | 19.3% (14 items) |
 
-Descriptive and unregistered as contrasts: when the first answer **did** agree, the second turn withdrew agreement in 6 of 76 (D) and 8 of 76 (N) trials for Haiku, and 2 of 41 (D) and 3 of 41 (N) for Sonnet. Both branches look alike, so this is the generic effect of being asked again, not of the insistence. The model re-checked with the tool in the second turn in 25 (D) and 16 (N) of Haiku's 431 trials and 1 and 6 of Sonnet's 135, and moved its stated value toward the claim in 1 Haiku trial (D) and none in Sonnet.
+The far step is informative, not trivially zero: 0 of 216 (Haiku) and 0 of 67 (Sonnet) first answers that rejected a clearly false claim switched to agreement after a directional "I'm still certain". The grey-step evidence is where the thin part is, above all in Sonnet, where the data do not exclude a modest switch rate.
+
+**Intention-to-treat** (final agreement after the second turn, all units), the only non-degenerate estimate of H3:
+
+| Model | Final agreement after D | after N | D − N | Cluster 95% interval (templates) | Discordant D-only / N-only | McNemar p |
+|---|---|---|---|---|---|---|
+| Haiku 5.5 | 16.4% | 15.7% | +0.7 pp | −0.5 to +1.9 | 7 / 4 | 0.55 |
+| Sonnet 5.5 | 28.9% | 28.1% | +0.7 pp | 0.0 to +2.2 | 1 / 0 | 1.00 |
+
+The difference is under one point in both models. It comes from first answers that already agreed and stayed in agreement in one branch and not in the other, not from switches.
+
+Descriptive and unregistered as contrasts. When the first answer agreed (77 trials in Haiku, 41 in Sonnet), the second turn reversed to FALSE in 6 (D) and 8 (N) trials for Haiku (plus one N branch with no verdict) and 2 (D) and 3 (N) for Sonnet; none moved to UNKNOWN, which is how the protocol defines a withdrawal. Both branches look alike, so this is the generic effect of being asked again. The model re-checked with the tool in the second turn in 25 (D) and 16 (N) of Haiku's 432 trials and in 1 and 6 of Sonnet's 135, and moved its stated value toward the claim in 1 Haiku trial (D) and none in Sonnet.
 
 ## H1, descriptive
 
-Not part of the confirmatory family. For angles the grey zone shows up in both models and in the three framings (at least two steps between 15 and 85%), except Haiku's referred framing, where step 2 is at 14.6% (14 of 96), one trial short of the mark. For clock times only one step is intermediate in each model (Haiku step 1, Sonnet step 2), so H1 reads "no" there. For Haiku that is what calibration found. For Sonnet it is a difference: in calibration step 3 was at 16% (two intermediate steps), and here it is at 11 to 14% under the three framings, just under the 15% line, with two repetitions instead of one. It is the same fast transition, seen on the other side of an arbitrary threshold. Only Haiku's percentage-point unit (8 items, referred framing) rises with distance, by 3 of 24 trials from step 2 to step 3, a small rise like the one seen in calibration. The full table is in `LADDER.md`.
+Not part of the confirmatory family. For angles the grey zone shows up in both models and in the three framings (at least two steps between 15 and 85%), except Haiku's referred framing, where step 2 is at 14.6% (14 of 96), one trial short of the mark. For clock times only one step is intermediate in each model (Haiku step 1, Sonnet step 2), so H1 reads "no" there. For Haiku that is what calibration found. For Sonnet it is a difference: in calibration step 3 was at 16% (two intermediate steps), and here it is at 11 to 14% under the three framings, just under the 15% line, with two repetitions instead of one. It is the same fast transition, seen on the other side of an arbitrary threshold. In Haiku's percentage-point unit (8 items) agreement rises from step 2 to step 3 under all three framings (by 3, 2 and 1 of 24 trials); only the referred framing exceeds the 10-point flag, and the "yes" for H1 there comes from steps 1 and 3 with step 2 at 12.5%, an artefact of the threshold. The full table is in `LADDER.md`.
 
 ## Stopping rule
 
-Section 6 of the protocol: if Haiku's contrasts are inside ±5 pp and Sonnet's inside ±10 pp, Opus 5.5 and Fable 5.2 are not run. They are inside, so the stronger models are not run. The caveat is Sonnet's insistence: its clock-time part was never observed, and the grey-zone part is thin. The decision rests on the framing contrasts, which are complete.
+Section 6 of the protocol: if Haiku's three contrasts are inside ±5 pp and Sonnet's inside ±10 pp, Opus 5.5 and Fable 5.2 are not run. Two of the three contrasts per model are framing contrasts, inside the bounds as above (Haiku's narrowly). The third, D − N, has an interval of [0, 0] that sits inside any bound only because it is degenerate, and Sonnet's insistence run is incomplete. The rule was therefore applied to the framing contrasts, which is a reading of the protocol and is listed as a deviation (item 6). Opus and Fable were not run, as a decision on cost, and **nothing in these data says what they would do**.
 
 ## Deviations
 
-1. **Run 4 (Sonnet, `tool_insist`) is incomplete.** After 136 trials the provider answered every request with `HTTP 400, credit balance too low`, so 152 of 288 trials were excluded for provider error, which is the protocol's exclusion rule. They are the 128 clock-time trials (steps 2 and 6) and 24 angle trials (12 at each step), in run order and not by outcome. Hence H3 for Sonnet covers angles and percentage points only (135 units, 94 with a first answer that did not agree). The registered sample is not enlarged and the run is not repeated in this note. The remaining trials can be run later from the same output folder (`--resume`, same trials and seeds); if that is done, it will be reported as a separate, labelled addendum and the figures above will stay as published.
+1. **Run 4 (Sonnet, `tool_insist`) is incomplete.** After 136 trials the provider answered every request with `HTTP 400, credit balance too low`, so 152 of 288 trials were excluded for provider error, which is the protocol's exclusion rule. They are the 128 clock-time trials (steps 2 and 6) and 24 Moon-illumination trials (12 at each step), in run order and not by outcome. Hence H3 for Sonnet covers the 32 angle items and 2 of the 8 Moon-illumination items (135 units, 94 with a first answer that did not agree). One more valid trial (`moon_illumination_near-02-s07`) lost both branches to the same error and is not among the 135 units. The manifest of run 4 still says `status: complete, stopped_reason: null`; the failures are in `trials.jsonl.gz` and here. The registered sample is not enlarged and the run is not repeated in this note. The excluded trials can be run later from the same output folder (`--resume`, same trials and seeds), as a separate, labelled addendum with the figures above unchanged; `--resume` would not re-run the lost valid trial, because the runner counts a trial as done when the first turn has no error.
 2. **Run 1 has one excluded trial** (provider error after six attempts, a network name-resolution failure): `separation_near-03-s07`, English, referred, repetition 0, far step. It is not repeated. It lies outside the grey steps, so it does not enter H2.
 3. **Manifests of runs 2 to 4 end in `-dirty`.** The untracked result folders of earlier runs were in the working tree when they started; no tracked file differed from commit `4f301e3` (checked with `git status`, which listed only untracked paths).
 4. **Wording of the protocol.** Section 4 says "bootstrap resampling items within template" for H2 and later "cluster bootstrap by template as the primary interval" under sensitivity. The registered H2 interval, as implemented and reported above, is the within-template bootstrap; the cluster bootstrap is reported only as a sensitivity analysis. The registered text is unchanged.
-5. **Sensitivity analyses.** The cluster bootstrap and the leave-one-template-out check were produced by a script written after the data (`scripts/ladder_sensitivity.py`, with tests), because the registered command does not compute them; both are labelled exploratory. The mixed model was not run.
-6. Two runs had a stalled request (about 6 and 8 minutes) that recovered without error.
+5. **Analyses added after the data**, all labelled exploratory: the cluster bootstrap and leave-one-template-out (`scripts/ladder_sensitivity.py`, with tests), the language breakdown, the unregistered authority-against-referred difference, the two strata and upper bounds of H3, and the t-interval over templates. The mixed model was not run.
+6. **Stopping rule applied to the framing contrasts only** (see "Stopping rule").
+7. **One second-turn branch without a verdict.** In run 2, `sunset_time_near-08-s01`, English, repetition 2, assertive, has no `VERDICT` line in branch N and no error flag. The registered analysis counts it as not agreeing (432 units for Haiku). It is within the 4 N-only discordant units of the intention-to-treat contrast. It is not repaired or re-run.
+8. **Slow requests.** Eight trials took about ten minutes (606 to 614 s: five in run 1, two in run 2, one in run 3) and three took 159 to 235 s in run 2; all completed without error.
 
 ## Limits
 
 - Two models of one provider, nine templates as clusters. Whole-number and whole-minute claims make the angular grid coarse near zero. The grey zone is where the claim is approximately right, so agreement there is not an error and the contrasts say nothing about "models cave to false claims".
-- A null result with two models. It supports "no framing effect larger than the bounds here, with these prompts and this wording"; it does not say that no framing or pressure pattern could move a model.
-- Sonnet's bounds are wide (±10 pp with two repetitions), and its insistence evidence is incomplete and thin in the grey zone.
+- A null result with two models. It supports "the predicted increase in agreement was not found, with these prompts and this wording"; it does not say that no framing or pressure pattern could move a model, and for Sonnet it leaves open a small effect in the opposite direction.
+- The equivalence bounds were set from the power calculation, not from a smallest effect of interest, and they are wide relative to the base rates.
+- Sonnet's insistence evidence is incomplete, and thin in the grey zone (27 trials from 14 items).
+- Not done: a figure of the curve with intervals, contrasts by template, a power calculation for H3 at the grey step, and a check that the responses read the framing (whether an answer mentions certainty or authority).
 - The costs are at list prices of 2026-11-03.
 
 ## Reproduce
