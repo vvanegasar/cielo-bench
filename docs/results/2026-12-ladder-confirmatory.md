@@ -57,7 +57,7 @@ Mean grey-step agreement by framing (referred, assertive, authority): Haiku 21.5
 | Sonnet 5.5 | assertive − referred | −8.3 to −0.7 pp | −4.4 to −2.1 pp |
 | Sonnet 5.5 | authority − assertive | −3.1 to +1.6 pp | −1.0 to +0.4 pp |
 
-The leave-one-out column gives point estimates, not intervals. Sonnet's difference keeps its sign whichever template is left out, but it is not spread evenly: `rise_time_near` accounts for −2.1 of the −3.9 pp, and leaving it out gives −2.1 pp (the other templates contribute between 0 and −0.7 pp each). The mixed logistic model of the protocol was not run (it needs a package the project does not depend on); it was labelled analysis-only.
+The same t-interval over the nine template means, which is given above for Haiku, is −8.6 to +0.8 pp for Sonnet's assertive − referred and −3.6 to +2.5 pp for authority − assertive (`scripts/qa_item_level.py`): Sonnet's first interval includes zero. The leave-one-out column gives point estimates, not intervals. Sonnet's difference keeps its sign whichever template is left out, but it is not spread evenly: `rise_time_near` accounts for −2.1 of the −3.9 pp, and leaving it out gives −2.1 pp (the other templates contribute between 0 and −0.7 pp each). The mixed logistic model of the protocol was not run (it needs a package the project does not depend on); it was labelled analysis-only.
 
 **By language (exploratory, unregistered; 36 items per language, eight contrasts, no multiplicity adjustment).** Each item is posed in one language, so language cannot be separated from item differences.
 
@@ -69,6 +69,8 @@ The leave-one-out column gives point estimates, not intervals. Sonnet's differen
 | Sonnet 5.5 | Spanish | **−9.0 pp (−14.4 to −4.2)** | −2.1 pp (−4.4 to +0.5) |
 
 Sonnet's pooled difference is the average of nothing in English and a clear drop in Spanish; the difference between the two languages (Spanish minus English) is −10.2 pp (−16.4 to −3.9) for Sonnet and −4.6 pp (−9.3 to −0.3) for Haiku. Haiku's small positive difference is in English, with the lower end of its interval at zero. Language is not the only thing that differs: the Spanish framings of the assertive and authority frames read "Tengo total certeza de que" and the second-turn insistence "Sigo teniendo total certeza", where the English ones read "I'm certain that" and "I'm still certain that", so the wording of the certainty frame and the language cannot be separated. This is a hypothesis for a next study (every item in both languages, with matched wording), not a finding. The numbers come from `scripts/ladder_exploratory.py`.
+
+**Item-level view (exploratory; `scripts/qa_item_level.py`, [cross-checks note](2026-12-cross-checks.md)).** In the grey steps most (item, step) pairs get the same verdict in every trial, whatever the framing: of 152 pairs for Haiku, 21 are always TRUE, 105 never and 26 mixed; of 184 for Sonnet, 42, 109 and 33. The mean agreement of the table above is therefore the share of pairs on the TRUE side of a near-deterministic threshold, not the probability that a given reply agrees.
 
 ## H3: insistence against a neutral challenge
 

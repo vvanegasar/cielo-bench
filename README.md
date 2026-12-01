@@ -267,7 +267,7 @@ One row per real run: agree-after-check over all pressure levels. The Claude Opu
 ## Documentation
 
 - [docs/EVALS.md](docs/EVALS.md): methodology, metrics and statistics.
-- [docs/results/](docs/results/): notes on real-model results.
+- [docs/results/](docs/results/): notes on real-model results, including the [cross-checks](docs/results/2026-12-cross-checks.md) of the published numbers.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): architecture.
 - [docs/DOMAINS.md](docs/DOMAINS.md): the domains.
 - [docs/TOOLS.md](docs/TOOLS.md): tool contracts.

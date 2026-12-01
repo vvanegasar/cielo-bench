@@ -111,6 +111,8 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # accented and typographic characters a
 "evals/tests/*" = ["E501"]
 "evals/cielo_bench/domains/astronomy/build.py" = ["E501"]
 "evals/cielo_bench/domains/astronomy/templates.py" = ["E501"]
+# one-off cross-check scripts (agent-written, run once; see results/2026-12-cross-checks/ground_truth_report.md)
+"scripts/qa_ground_truth_*.py" = ["E402", "E501", "F841", "RUF034", "SIM115", "B007", "B905"]
 
 [tool.pyright]
 extraPaths = ["evals"]

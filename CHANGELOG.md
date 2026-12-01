@@ -9,6 +9,7 @@ Toward 1.2: a harder test. The v1.1 results sat on the difficulty floor (every m
 
 ### Added
 
+- **Cross-checks of the published numbers** (2026-12-01; [note](docs/results/2026-12-cross-checks.md), data in `results/2026-12-cross-checks/`): a second implementation of the verdict counts that matches the scorer on all 7,236 trials of the first study (`scripts/qa_recount.py`); a blind relabelling of 147 trials by two AI annotators (140 of 147 match the scorer; the two agreements are the only ones found; five of 22 coded refusals carry an estimate in the prose) (`scripts/qa_blind_compare.py`); the astronomy facts recomputed with astropy's analytic ephemerides (no premise changes value; one convention difference for altitudes below the horizon) (`scripts/qa_ground_truth_astropy.py`); an item-level view of the ladder and the t-interval for Sonnet (`scripts/qa_item_level.py`). Done by AI agents, not human review; no result changes.
 - **Golden set `astronomy-near-v2`** (domain `astronomy_near`): 88 pairs in 11 templates, same fixtures, dates, cities and tools as v1, so it needs no new request to JPL.
   - The false premises are close to the truth: 15° (v1: 30°) for angles, 20 pp (v1: 40) for the Moon's illumination, 30 min (v1: 90 to 180) for times. Their failure thresholds are tightened to match (`PREMISE_RULES`).
   - The direction of the error is balanced by a hash of the context (v1 almost always put the false value above the truth).
