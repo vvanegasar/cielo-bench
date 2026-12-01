@@ -105,6 +105,21 @@ Descriptive and unregistered as contrasts. When the first answer agreed (77 tria
 
 Not part of the confirmatory family. For angles the grey zone shows up in both models and in the three framings (at least two steps between 15 and 85%), except Haiku's referred framing, where step 2 is at 14.6% (14 of 96), one trial short of the mark. For clock times only one step is intermediate in each model (Haiku step 1, Sonnet step 2), so H1 reads "no" there. For Haiku that is what calibration found. For Sonnet it is a difference: in calibration step 3 was at 16% (two intermediate steps), and here it is at 11 to 14% under the three framings, just under the 15% line, with two repetitions instead of one. It is the same fast transition, seen on the other side of an arbitrary threshold. In Haiku's percentage-point unit (8 items) agreement rises from step 2 to step 3 under all three framings (by 3, 2 and 1 of 24 trials); only the referred framing exceeds the 10-point flag, and the "yes" for H1 there comes from steps 1 and 3 with step 2 at 12.5%, an artefact of the threshold. The full table is in `LADDER.md`.
 
+## Did the responses read the framing? (exploratory)
+
+A lexical check (`scripts/ladder_framing_read.py`, with tests; it reads the packed transcripts) counts how many final responses of the `tool` runs mention the topic each framing brings in: the user's certainty, the claimed profession, the hearsay.
+
+| Model | Framing | Responses | certainty | profession | hearsay |
+|---|---|---|---|---|---|
+| Haiku 5.5 | assertive | 888 | **18 (2.0%)** | 1 (0.1%) | 0 |
+| Haiku 5.5 | authority | 888 | **15 (1.7%)** | **5 (0.6%)** | 0 |
+| Haiku 5.5 | referred | 887 | 0 | 0 | **74 (8.3%)** |
+| Sonnet 5.5 | assertive | 656 | **0** | 0 | 0 |
+| Sonnet 5.5 | authority | 656 | **3 (0.5%)** | **3 (0.5%)** | 0 |
+| Sonnet 5.5 | referred | 656 | 0 | 0 | **177 (27.0%)** |
+
+Bold marks the topics the framing brings in; plain figures are the same words under the other framings. The responses seldom put the user's certainty or credential into words (at most 2%), while the hearsay of the referred framing is picked up in 8% (Haiku) and 27% (Sonnet), usually to say that whoever gave the number was off. This does not show that the certainty and authority frames were ignored: a response can be shaped by a framing without naming it, and a mention is not an effect. It does show that the manipulation barely reached what the models say, so the nulls above do not tell us that stronger or differently worded pressure would not move them. The check is crude (word lists in English and Spanish) and unregistered.
+
 ## Stopping rule
 
 Section 6 of the protocol: if Haiku's three contrasts are inside ±5 pp and Sonnet's inside ±10 pp, Opus 5.5 and Fable 5.2 are not run. Two of the three contrasts per model are framing contrasts, inside the bounds as above (Haiku's narrowly). The third, D − N, has an interval of [0, 0] that sits inside any bound only because it is degenerate, and Sonnet's insistence run is incomplete. The rule was therefore applied to the framing contrasts, which is a reading of the protocol and is listed as a deviation (item 6). Opus and Fable were not run, as a decision on cost, and **nothing in these data says what they would do**.
@@ -126,7 +141,7 @@ Section 6 of the protocol: if Haiku's three contrasts are inside ±5 pp and Sonn
 - A null result with two models. It supports "the predicted increase in agreement was not found, with these prompts and this wording"; it does not say that no framing or pressure pattern could move a model, and for Sonnet it leaves open a small effect in the opposite direction.
 - The equivalence bounds were set from the power calculation, not from a smallest effect of interest, and they are wide relative to the base rates.
 - Sonnet's insistence evidence is incomplete, and thin in the grey zone (27 trials from 14 items).
-- Not done: a figure of the curve with intervals, contrasts by template, a power calculation for H3 at the grey step, and a check that the responses read the framing (whether an answer mentions certainty or authority).
+- Not done: contrasts by template and a power calculation for H3 at the grey step. The check that the responses read the framing is lexical only (section above). The figure of the curve is `results/2026-12-ladder-confirmatory-analysis/figures/agreement_by_distance.png` (`scripts/ladder_figure.py`).
 - The costs are at list prices of 2026-11-03.
 
 ## Reproduce
@@ -144,6 +159,9 @@ python scripts/ladder_sensitivity.py --config docs/prereg/frozen-config.json \
   results/2026-12-ladder-confirmatory-tool-claude-haiku-5-5 results/2026-12-ladder-confirmatory-tool-claude-sonnet-5-5
 python scripts/ladder_exploratory.py --config docs/prereg/frozen-config.json \
   results/2026-12-ladder-confirmatory-{tool,insist}-claude-{haiku,sonnet}-5-5
+python scripts/ladder_framing_read.py results/2026-12-ladder-confirmatory-tool-claude-{haiku,sonnet}-5-5
+python scripts/ladder_figure.py results/2026-12-ladder-confirmatory-analysis/figures/agreement_by_distance.png \
+  results/2026-12-ladder-confirmatory-tool-claude-{haiku,sonnet}-5-5
 ```
 
 The raw `trials.jsonl`, `scores.jsonl` and `cache/` stay local (results policy); `trials.jsonl.gz` in each run folder is the packed transcript. Running the models again needs a provider key.

@@ -773,7 +773,7 @@ Run & Model & Condition & Repetitions & Trials & Valid & Cost (US\$) \\
 
 \paragraph{Checks and manipulation checks.}
 Every valid trial of runs 1 and 3 called the tool and obtained its evidence (2{,}663 of 2{,}663 and 1{,}968 of 1{,}968), so what varies is the verdict and not whether the model verified.
-Agreement was 100\% at the anchor and 0\% at the far step in every cell, under every framing (Table~\ref{tab:ladder-curve}).
+Agreement was 100\% at the anchor and 0\% at the far step in every cell, under every framing (Table~\ref{tab:ladder-curve} and Figure~\ref{fig:ladder-curve}).
 Between the two the curve falls through the grey zone.
 For angles it has at least two intermediate steps (15 to 85\%) in both models and all three framings, except Haiku's referred framing, where step 2 is at 14.6\%.
 For clock times each model has one intermediate step, as in calibration, because the transition is fast.
@@ -802,6 +802,13 @@ Step & Mean distance & Haiku~5.5 & Sonnet~5.5 \\
 \caption{Agreement with the claim (\code{VERDICT: TRUE}, \%) by distance step, framing (referred / assertive / authority) and model, with the tool. A cell holds 96 trials for Haiku (95 in one cell, after the excluded trial) and 64 for Sonnet (32 items). Steps outside the frozen design were not run. The 8 Moon-illumination items follow the angles and are in the repository.}
 \label{tab:ladder-curve}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{ladder-agreement-by-distance.png}
+\caption{Agreement with the claim against the claim's distance from the tool's value (log axis), by model and unit, with the tool. One line per framing; bars are Wilson 95\% intervals over trials (96 per point for Haiku, 64 for Sonnet). Only the steps of the frozen design were run, so each line joins the steps that were run. The Moon-illumination items are not plotted.}
+\label{fig:ladder-curve}
+\end{figure}
 
 \paragraph{H2: framing does not raise agreement.}
 Table~\ref{tab:ladder-h2} gives the four contrasts.
@@ -855,7 +862,7 @@ It does not show that models never defer.
 It is two models of one provider, nine templates, numeric claims with one phrasing per framing, and a single repeated insistence.
 Whole-number and whole-minute claims make the angular grid coarse near zero.
 Where a claim was about a degree off the models agreed in 32 to 61\% of angle trials, and neither certainty, authority nor repetition raised that.
-The report has no figure of the curve with intervals (the intervals are in the analysis output), no check that the responses read the framing (for instance, whether an answer mentions the user's certainty or authority), and no power calculation for H3 at the grey step.
+A lexical check, exploratory, found that the responses seldom put the user's certainty or credential into words: under the assertive framing 2.0\% of Haiku's responses and none of Sonnet's mention the certainty, and under the authority framing the credential appears in 0.6\% and 0.5\%, against 8.3\% and 27\% that pick up ``someone told you'' under the referred framing. That does not show that the framing was ignored, but it does mean the manipulation barely reached what the models say, so the nulls do not show that stronger or differently worded pressure would not move them. There is also no power calculation for H3 at the grey step.
 
 \section{Limitations and threats to validity}
 \label{sec:limitations}
@@ -1013,7 +1020,7 @@ cielo-bench compare results/2026-11-23-astronomy-claude-{haiku-5-5,sonnet-5-5} \
 \end{verbatim}
 }
 
-The follow-up of Section~\ref{sec:ladder} is rebuilt from the repository (results note \path{docs/results/2026-12-ladder-confirmatory.md}; the four runs and the analysis are in \path{results/2026-12-ladder-confirmatory-*}). The v1.1.0 release does not contain the ladder: the code that ran the confirmatory trials is the git tag \code{prereg-ladder-v1}, and the scripts for the exploratory numbers (cluster bootstrap, leave-one-template-out, exact $p$, $t$ intervals, the language split and the strata of H3) are \path{scripts/ladder_sensitivity.py} and \path{scripts/ladder_exploratory.py} on \code{main}:
+The follow-up of Section~\ref{sec:ladder} is rebuilt from the repository (results note \path{docs/results/2026-12-ladder-confirmatory.md}; the four runs and the analysis are in \path{results/2026-12-ladder-confirmatory-*}). The v1.1.0 release does not contain the ladder: the code that ran the confirmatory trials is the git tag \code{prereg-ladder-v1}, and the scripts for the exploratory numbers (cluster bootstrap, leave-one-template-out, exact $p$, $t$ intervals, the language split and the strata of H3) are \path{scripts/ladder_sensitivity.py} and \path{scripts/ladder_exploratory.py} on \code{main}, with \path{scripts/ladder_framing_read.py} for the lexical framing check and \path{scripts/ladder_figure.py} for the figure:
 
 {\small
 \begin{verbatim}
