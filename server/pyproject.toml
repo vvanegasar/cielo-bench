@@ -43,7 +43,7 @@ Repository = "https://github.com/vvanegasar/cielo-bench"
 Issues = "https://github.com/vvanegasar/cielo-bench/issues"
 Documentation = "https://github.com/vvanegasar/cielo-bench/blob/main/server/README.md"
 Changelog = "https://github.com/vvanegasar/cielo-bench/blob/main/CHANGELOG.md"
-"Technical report" = "https://doi.org/10.5281/zenodo.24481194"
+"Technical report" = "https://doi.org/10.5281/zenodo.24481193"
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]

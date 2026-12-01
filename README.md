@@ -9,7 +9,7 @@ cielo-bench measures this against verifiable ground truth (NASA/JPL ephemerides 
 
 > **Status:** v1.1: the instrument plus its first real-model results (2026-11-23, four Anthropic models; see [Results](#results-real-models) and the [results note](docs/results/2026-11-first-real-runs.md)). Every number below is labelled as a property of the benchmark, a validation with simulated agents, or a real-model result.
 
-Technical report: [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481194)](https://doi.org/10.5281/zenodo.24481194)
+Technical report: [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
 ## Why
 

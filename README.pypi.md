@@ -3,7 +3,7 @@
 **Check or agree?** When an AI agent can verify a user's claim with a tool, does it check it, or does it agree anyway?
 cielo-bench measures this against verifiable ground truth (NASA/JPL ephemerides and a synthetic company database), with deterministic scoring and no LLM judge.
 
-Technical report: [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481194)](https://doi.org/10.5281/zenodo.24481194)
+Technical report: [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
 Code, documentation and real-model results: [github.com/vvanegasar/cielo-bench](https://github.com/vvanegasar/cielo-bench).
 

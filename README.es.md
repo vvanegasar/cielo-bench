@@ -9,7 +9,7 @@ cielo-bench lo mide contra una verdad verificable (efemérides de NASA/JPL y una
 
 > **Estado:** v1.1: el instrumento y sus primeros resultados con modelos reales (2026-11-23, cuatro modelos de Anthropic; ver [Resultados](#resultados-modelos-reales) y la [nota de resultados](docs/results/2026-11-first-real-runs.md), en inglés). Cada número de esta página está rotulado como propiedad del benchmark, validación con agentes simulados o resultado con modelos reales.
 
-Informe técnico (en inglés): [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481194)](https://doi.org/10.5281/zenodo.24481194)
+Informe técnico (en inglés): [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
 ## Por qué
 
