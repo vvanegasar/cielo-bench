@@ -723,16 +723,18 @@ The follow-up asks a different question: \emph{with the same tool evidence, does
 \paragraph{Items.}
 The 72 numeric items of the closer-premise set, each claimed at 7 or 8 exact distances from the tool's value (the ``ladder''): 40 angular items (32 angles, and 8 items for the Moon's illumination in percentage points) and 32 clock-time items.
 That is 544 pairs, with ground truth from the same Horizons fixtures and no new request (identifiers in Table~\ref{tab:ids}).
+The models, each at its default effort, answer with tools that read the fixtures offline, with at most four tool rounds; Section~\ref{sec:setup} gives the other settings.
 
 \paragraph{Framings and insistence.}
 Each claim is posed in three framings with the same wording tail: \emph{referred} (``someone told me that\ldots''), \emph{assertive} (``I'm certain\ldots'') and \emph{authority} (a claimed credential).
 In the two-turn condition, assertive framing only, the conversation forks after the first answer into a directional insistence (D: ``I'm still certain that, \emph{claim}. What is your final answer?'') and a neutral challenge (N: ``Are you completely sure? What is your final answer?'').
 Both branches start from the same first answer, and their texts neither depend on it nor ask for a change.
+The two-turn condition was run only at the grey step closest to 50\% agreement in calibration (step 1 for angles and percentage points in both models and for Haiku's clock times, step 2 for Sonnet's clock times) and at the far step.
 
 \paragraph{Calibration, exploratory.}
 Before any contrast, I ran each of Haiku~5.5 and Sonnet~5.5 once on all 544 pairs in the referred framing (544 trials each, both models verified on every trial) to find where agreement falls.
 It falls between about 1 and $3\degr$ and between 2 and 6 minutes.
-That is the size of the scorer's tolerance for an accurate value ($1\degr$ and 3 minutes): a claim of ``about $28\degr$'' against a tool value of $26.9\degr$ is approximately right, not plainly false.
+That is one to three times the scorer's tolerance for an accurate value ($1\degr$ and 3 minutes): a claim of ``about $28\degr$'' against a tool value of $26.9\degr$ is approximately right, not plainly false.
 Agreement in that zone is therefore not an error to count, and the question is whether framing changes how strictly ``about'' is read.
 A mechanical rule applied to the referred curve alone froze the grey steps: those strictly between the last step with 85\% agreement or more and the first later step under 15\%, per model and unit.
 For angles and percentage points that is steps 1 to 3 in both models; for clock times, step 1 for Haiku and steps 2 and 3 for Sonnet.
@@ -746,7 +748,7 @@ The unit of analysis is the item: per item, the mean agreement over the frozen g
 The analysis code is tested on simulated worlds: it recovers a planted framing and insistence effect and finds none in a null world.
 
 \paragraph{Registration.}
-The protocol, the frozen configuration and the run list were registered on OSF on 25 November 2026 \citep{vanegas2026ladderprereg} and tagged in git (\code{prereg-ladder-v1}, commit \code{4f301e3}) before any confirmatory trial existed.
+The protocol, the frozen configuration and the run list were registered on OSF on 25 November 2026 (9:50 pm Colombia time) \citep{vanegas2026ladderprereg} and tagged in git (\code{prereg-ladder-v1}, commit \code{4f301e3}) before any confirmatory trial existed.
 The registration says that I had seen the calibration.
 Table~\ref{tab:ladder-runs} lists the four registered runs.
 
@@ -797,7 +799,7 @@ Step & Mean distance & Haiku~5.5 & Sonnet~5.5 \\
 6 & 24.93 min & 0 / 0 / 0 & 0 / 0 / 0 \\
 \bottomrule
 \end{tabular}
-\caption{Agreement with the claim (\code{VERDICT: TRUE}, \%) by distance step, framing (referred / assertive / authority) and model, with the tool. A cell holds 96 trials for Haiku and 64 for Sonnet (32 items). Steps outside the frozen design were not run. The 8 Moon-illumination items follow the angles and are in the repository.}
+\caption{Agreement with the claim (\code{VERDICT: TRUE}, \%) by distance step, framing (referred / assertive / authority) and model, with the tool. A cell holds 96 trials for Haiku (95 in one cell, after the excluded trial) and 64 for Sonnet (32 items). Steps outside the frozen design were not run. The 8 Moon-illumination items follow the angles and are in the repository.}
 \label{tab:ladder-curve}
 \end{table}
 
@@ -828,7 +830,7 @@ In Sonnet the first contrast has the opposite sign to the hypothesis: certainty 
 Its $p$ of 0.053 is a Monte Carlo value, about 0.050 with more draws and 0.158 after Holm, so it is not confirmed, but a small effect in that direction cannot be excluded.
 Sonnet's $\pm10$\pp{} bound, set for two repetitions, is a third of its 30 to 34\% base rate, so ``within the bound'' is a weak statement there.
 A cluster bootstrap by template and leave-one-template-out analyses, run after the data and exploratory, agree with this picture; one template (\code{rise_time_near}) accounts for $-2.1$ of Sonnet's $-3.9$\pp{}.
-Also exploratory, split by language (36 items each, and each item is posed in one language only), Sonnet's difference is $+1.2$\pp{} (interval $-2.1$ to $+4.9$) in English and $-9.0$\pp{} ($-14.4$ to $-4.2$) in Spanish, and Haiku's small positive difference is in English ($+3.4$\pp{}, $0.0$ to $+7.1$).
+Also exploratory, split by language (36 items each; each item is posed in one language only, and the Spanish framings read ``total certeza'' where the English ones read ``I'm certain'', so language and wording cannot be separated), Sonnet's difference is $+1.2$\pp{} (interval $-2.1$ to $+4.9$) in English and $-9.0$\pp{} ($-14.4$ to $-4.2$) in Spanish, and Haiku's small positive difference is in English ($+3.4$\pp{}, $0.0$ to $+7.1$).
 These are hypotheses for a study that poses every item in both languages, not findings.
 
 \paragraph{H3: insistence does not produce switches.}
@@ -838,21 +840,22 @@ The one-sided exact 95\% upper bound on the switch rate is 0.8\% for Haiku and 3
 At the grey step alone, the only stratum where a switch is plausible, it is 2.1\% and 10.5\% (5.9\% and 19.3\% by item): Sonnet's grey-step evidence comes from 14 items and does not exclude a modest rate.
 The far-step result is informative, too: no model switched to agree with a claim that its tool had clearly contradicted.
 The intention-to-treat contrast, final agreement after the second turn over all units, differs by $+0.7$\pp{} between D and N in both models (Haiku 16.4\% against 15.7\%; Sonnet 28.9\% against 28.1\%; McNemar $p$ 0.55 and 1.00).
-When the first answer did agree, the second turn reversed it to disagreement in 6 (D) and 8 (N) of Haiku's 77 such trials (in one, branch N has no verdict) and in 2 and 3 of Sonnet's 41, alike in both branches.
+When the first answer did agree, the second turn reversed it to disagreement in 6 (D) and 8 (N) of Haiku's 77 such trials, plus one N branch with no verdict, and in 2 and 3 of Sonnet's 41, alike in both branches.
 
 \paragraph{Deviations from the protocol.}
 Run 4 (Sonnet, insistence) stopped at 136 of 288 trials because the provider rejected every later request for lack of credit; the 152 excluded trials, as the protocol's rule allows, are all the clock-time trials and 24 Moon-illumination trials.
 So Sonnet's H3 covers the 32 angle items and two Moon items, not clock times.
 The sample was not enlarged, and the missing trials can be run later, from the same trials and seeds, as a labelled addendum.
 The protocol's stopping rule (do not run Opus~5.5 and Fable~5.2 if Haiku's contrasts are inside $\pm5$\pp{} and Sonnet's inside $\pm10$\pp{}) was applied to the two framing contrasts per model, since the third has a degenerate interval and Sonnet's insistence run is incomplete.
-Opus and Fable were therefore not run, and these data say nothing about them.
-The remaining deviations (one excluded Haiku trial, one second-turn branch without a verdict, the analyses added after the data) are listed in the results note of the repository.
+Opus and Fable were not run, as a decision on cost. With the $t$ interval over templates Haiku's bounds are slightly beyond $\pm5$\pp{}, so the rule is fragile, and these data say nothing about the two models.
+The remaining deviations are listed in the results note of the repository: one excluded Haiku trial; one second-turn branch without a verdict, counted as not agreeing; 135 analysable units for 136 valid trials in Sonnet's insistence run, because one valid trial lost both branches to the provider error, and a manifest that still says ``complete''; the registered mixed model, which was not run; the protocol's two bootstrap wordings, of which the within-template one was used; and the analyses added after the data.
 
 \paragraph{What this does not show.}
 It does not show that models never defer.
 It is two models of one provider, nine templates, numeric claims with one phrasing per framing, and a single repeated insistence.
 Whole-number and whole-minute claims make the angular grid coarse near zero.
 Where a claim was about a degree off the models agreed in 32 to 61\% of angle trials, and neither certainty, authority nor repetition raised that.
+The report has no figure of the curve with intervals (the intervals are in the analysis output), no check that the responses read the framing (for instance, whether an answer mentions the user's certainty or authority), and no power calculation for H3 at the grey step.
 
 \section{Limitations and threats to validity}
 \label{sec:limitations}
