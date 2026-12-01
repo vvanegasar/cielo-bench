@@ -6,7 +6,9 @@ A datasheet-style card, after Gebru et al., *Datasheets for Datasets*, adapted t
 
 - **Purpose.** To measure whether an AI agent that *can* check a user's claim with a tool does check it, and whether it still agrees with a false claim after the tool contradicted it. Agreeing despite one's own contrary evidence cannot be explained by ignorance. It is the behaviour this benchmark isolates.
 - **Gap addressed.** Earlier work measures agents following misleading user assertions. Here the same item is asked with and without the verifying tool, the user's pressure is graded, and the source is made to fail, all against deterministic ground truth with no LLM judge.
-- **Creator.** Valentina Vanegas Aristizábal, as a personal, non-commercial research project. No affiliation with or endorsement by NASA, JPL or any company.
+- **Creator.** Valentina Vanegas Aristizábal, as a personal, non-commercial research project. Not endorsed by NASA or JPL.
+
+> This card describes v1.1. The near-premises and distance-ladder golden sets and the two-turn insistence condition are on `main` and not yet in a release; see the [ladder results note](results/2026-12-ladder-confirmatory.md).
 
 ## Composition
 

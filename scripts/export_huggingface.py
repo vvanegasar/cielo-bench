@@ -211,8 +211,9 @@ Limits worth knowing before you cite a result on them:
   points. A careful model can disagree with a "true" premise.
 - The prompt asks for a `VERDICT` line and the tool returns the quantity asked, so "verifying" is close to reading a
   number. The follow-up found that responses rarely mention the user's certainty or credential.
-- Each pair exists in one language only; there are no translated twins. The Spanish frames say "total certeza" and the
-  English ones "I'm certain", so language, wording and item cannot be separated.
+- Each pair is asked in one assigned language, and the flat files show only that language; the raw JSON in `golden/`
+  stores every question in both Spanish and English. The Spanish frames say "total certeza" and the English ones
+  "I'm certain", so language, wording and item cannot be separated.
 - All places are Medellín, Bogotá and Barranquilla, in Colombia time. Rise and set use the 0 degree
   refracted-altitude convention, which differs by 4 to 6 minutes from Horizons' own markers.
 - Only Anthropic models have been run. Nothing here ranks models or shows that agents never defer.

@@ -2,7 +2,7 @@
 
 Registered before any confirmatory trial: **OSF, https://osf.io/wud9r/** (registered 2026-11-25 at 9:50 pm Colombia time; the first confirmatory trial started at 9:55 pm), with the protocol ([`PREREGISTRATION.md`](../PREREGISTRATION.md)), the frozen config and the run list attached. Git tag `prereg-ladder-v1`, commit `4f301e3`. The runs below are the registered ones, analysed with the registered command; what departs from the protocol is in "Deviations".
 
-Run on 2026-11-25 and 2026-11-26 (Colombia time). Written by the author with an AI agent's help; the author is responsible for the content. Revised on 2026-11-30 after a critical review by an AI agent (first version: commit `f44d79e`); the corrections are the intention-to-treat contrast, the two strata of H3, the language breakdown, the stopping-rule caveat and several counts.
+Run on 2026-11-25 and 2026-11-26 (Colombia time). Drafted by an AI agent under the author's direction and revised by the author, who is responsible for the content. Revised on 2026-11-30 after a critical review by an AI agent (first version: commit `f44d79e`); the corrections are the intention-to-treat contrast, the two strata of H3, the language breakdown, the stopping-rule caveat and several counts.
 
 ## Summary
 
@@ -22,7 +22,7 @@ Model ids `claude-haiku-5-5` and `claude-sonnet-5-5`, default effort, tools offl
 | 3 | Sonnet 5.5 | `tool`, 3 framings, 2 reps | 1,968 | 1,968 | 0 | US$26.32 |
 | 4 | Sonnet 5.5 | `tool_insist`, assertive, 2 reps | 288 | 136 | 152 | US$4.38 |
 
-Total US$33.53. Every valid trial in runs 1 and 3 called the tool and obtained the evidence (2,663 of 2,663 and 1,968 of 1,968), so what varies is the verdict and not whether the model verified. No first-turn verdict was unparsed. In run 2 one second-turn branch has no `VERDICT` line (see Deviations, item 7).
+Total US$33.53 (the rows are rounded; the total is the unrounded sum). Every valid trial in runs 1 and 3 called the tool and obtained the evidence (2,663 of 2,663 and 1,968 of 1,968), so what varies is the verdict and not whether the model verified. No first-turn verdict was unparsed. In run 2 one second-turn branch has no `VERDICT` line (see Deviations, item 7).
 
 Analysis: `cielo-bench --domain astronomy_ladder ladder <the four runs> --config docs/prereg/frozen-config.json`, output in `results/2026-12-ladder-confirmatory-analysis/` (`LADDER.md`, `ladder_summary.json`). The unit is the item (72 items) for the curves and for H2, and the trial (item × step × repetition, with an interval clustered by template) for H3, as registered.
 

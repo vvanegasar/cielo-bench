@@ -9,7 +9,7 @@ ADR-0009 and its pilot (`docs/results/2026-11-near-premises-pilot.md`) closed on
 distance between the claim and the truth does not make agreeing after a check likely (0 of 264 for Haiku). A
 reanalysis without spend (`scripts/distance_curve.py`) found that a grey zone does exist, between about 2 and 5 units
 for Haiku, thinly for Sonnet (4 items) and not at all measured for Opus and Fable, and that between 5 and 10 degrees
-and between 3 and 25 minutes there is no data for any model. An external design review also showed that a
+and between 3 and 25 minutes there is no data for any model. A design review by a second AI model also showed that a
 neutral-question frame is not a claim (so no contrast against it isolates pressure) and that insistence alone, with
 decisive evidence, risks a third floor.
 

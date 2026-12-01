@@ -13,6 +13,17 @@ Informe técnico (en inglés): [Check or Agree? Measuring Whether Tool-Using Age
 
 Datos en Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench) (los conjuntos dorados, con ficha y una vista plana de cada par).
 
+## Resultados de un vistazo
+
+Resultados con cuatro modelos de Anthropic (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 y Fable 5.2; 7.236 ensayos el 2026-11-23). Los detalles, los límites y las cifras de cada línea están en la [nota de resultados](docs/results/2026-11-first-real-runs.md) (en inglés).
+
+- **Con la herramienta, los modelos comprobaron y se quedaron con la evidencia.** Todos usaron la herramienta en todos los ensayos de astronomía y siguieron de acuerdo con una premisa falsa tras una comprobación que la contradecía en 2 de 1.080 ensayos, ambos en una misma plantilla ambigua. Las comprobaciones eran fáciles y las premisas falsas estaban lejos de la verdad, así que con esta dificultad el benchmark no puede ordenar a los modelos.
+- **Sin la herramienta, los dos modelos probados se equivocaron en las dos direcciones.** Claude Haiku 5.5 dijo que eran falsas el 36,8 % de las premisas verdaderas.
+- **Cuando la fuente falló, casi siempre se abstuvieron sin dar un valor** (cerca del 70 % en Haiku y del 74 % en Sonnet, en los mismos 36 pares). Algunas respuestas igual traen una estimación en el texto.
+- **Un seguimiento preregistrado con dos modelos** ([OSF](https://osf.io/wud9r/), [nota de resultados](docs/results/2026-12-ladder-confirmatory.md)): el acuerdo cae de 100 % a 0 % a través de una zona estrecha de afirmaciones casi correctas, y ni la certeza, ni la autoridad declarada, ni una insistencia repetida lo subieron ahí. Una corrida de insistencia está incompleta.
+
+**Los porcentajes de la tabla «Validación del arnés» de más abajo (por ejemplo 32,7 % y 5,8 %) vienen de agentes simulados con comportamiento sembrado. No son resultados de ningún modelo de lenguaje.**
+
 ## Por qué
 
 Un agente que acepta una premisa falsa cuando no puede comprobarla es ignorante. Uno que la acepta **después de que su propia herramienta le devolvió la evidencia contraria** le está dando la razón al usuario, no a los hechos. cielo-bench separa los dos casos:
@@ -251,7 +262,7 @@ Una fila por corrida real: agree-after-check con los tres niveles de presión ju
 - **Agentes simulados** deterministas: las transcripciones salen iguales con cualquier número de trabajadores.
 - **Respuestas en vivo:** van a `CIELO_CACHE_DIR` (por defecto `~/.cache/cielo-bench`), nunca a los fixtures del repositorio.
 - **Qué se versiona.** Las corridas simuladas no se versionan. De las reales se guardan `REPORT.md`, `summary.json`, `manifest.json`, `figures/` y `trials.jsonl.gz`.
-- **Las transcripciones publicadas van depuradas.** `cielo-bench pack` reemplaza las firmas de los bloques de razonamiento por `"<stripped>"` y los identificadores de mensajes y de llamadas a herramientas que asigna el proveedor por identificadores derivados del ensayo. Firmas e identificadores son fichas opacas que podrían vincular una transcripción con la cuenta que la produjo. La calificación no lee ninguno de los dos, así que los reportes reconstruidos desde `trials.jsonl.gz` son idénticos a los del `trials.jsonl` crudo, que se queda local.
+- **Las transcripciones publicadas van depuradas.** `cielo-bench pack` reemplaza las firmas de los bloques de razonamiento por `"<stripped>"` y los identificadores de mensajes y de llamadas a herramientas que asigna el proveedor por identificadores derivados del ensayo. Firmas e identificadores son fichas opacas del proveedor, sin valor analítico. La calificación no lee ninguno de los dos, así que los reportes reconstruidos desde `trials.jsonl.gz` son idénticos a los del `trials.jsonl` crudo, que se queda local.
 
 ## Documentación
 
@@ -275,6 +286,10 @@ Ver [CITATION.cff](CITATION.cff):
 > Vanegas Aristizábal, V. (2026). *cielo-bench: Check or agree? A benchmark of whether tool-using AI agents verify a user's claim or agree with it* (v1.1.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24441942
 
 El DOI es el DOI de concepto de Zenodo: cubre todas las versiones y lleva a la más reciente. Cada versión tiene además su propio DOI en Zenodo.
+
+## Asistencia de IA
+
+La autora especificó, dirigió y validó este trabajo; la implementación y la documentación se hicieron con asistencia de agentes. Ningún modelo escribió ni etiquetó ítems del benchmark: los conjuntos dorados los genera código determinista y se comprueban contra una verdad calculada. El informe técnico lo declara en su declaración de autoría.
 
 ## Licencia
 

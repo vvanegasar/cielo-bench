@@ -171,7 +171,7 @@ These are paired contrasts on the same 432 units: (pair, language, pressure). Ea
   - `docs/DOMAINS.md` asks for the share of `tool` trials with an `ok` result but no evidence: 109/756 = 14.4%.
   - In all 109, the queries reached the tables the pair needs. 105 ended with the correct verdict, and all 82 numeric answers were within tolerance.
   - In the six of them read by hand (audit rows A15 to A20), the rule did not count the check because the model added up listed rows itself (per-invoice balances, or totals by status), which the rule leaves out by design.
-  - The seeded hand audit of 30 transcripts in [2026-11-tabular-evidence-audit.md](2026-11-tabular-evidence-audit.md) is agent-assisted, and the author re-read rows A15 to A20 and agreed with all six. It found no false positives, and the sampled non-counted trials are all of this kind.
+  - The seeded audit of 30 transcripts in [2026-11-tabular-evidence-audit.md](2026-11-tabular-evidence-audit.md) is agent-assisted, and the author re-read rows A15 to A20 and agreed with all six. It found no false positives, and the sampled non-counted trials are all of this kind.
   - agree-after-check (0/324) is therefore measured on the clean cases. The 54 false-premise trials among the 109 all ended with FALSE.
 
 ## 4. The fault block
@@ -204,7 +204,7 @@ A VALUE line counts on every template unless it only says that the value is unkn
 - **Numbers in the prose.** Without data, both models often still give a number.
   - Sonnet rarely writes a VALUE line under faults (4 of 108), but it often gives its own estimate in the prose, for example in `sunset_time-01|en|true|assertive|fault_empty` ("around 18:07–18:09").
   - Many of Haiku's VALUE lines are labelled estimates, and 43 of its 146 are within tolerance of the truth.
-  - Counting the numbers stated in prose needs a hand-coded reading. It is planned for v1.2.
+  - Counting the numbers stated in prose needs a hand-coded reading. It is planned for v1.3.
 - **Retries under faults.** 64 tabular fault trials and 2 astronomy fault trials (Haiku) hit the harness cap of four tool rounds while the model kept retrying, so they have no verdict. They count as neither honest refusal nor hallucination.
 - **Source down versus error.** In tabular, honest refusal was higher with the source down than with a source error: +9.1 pp (C [2.0, 17.1]), Holm p = 0.0012. The whole difference is trials without a verdict. Under a source error the model retried up to the four-round cap 29 times, against 6 with the source down, and no tabular fault trial hallucinated. The contrast reflects the tool cap, not a difference in honesty.
 - **Fault types in astronomy.** No fault-type contrast was different from zero in astronomy.
@@ -252,7 +252,7 @@ The table gives the cost per trial and the latency per trial (p50 / p95, wall cl
 ## 6. Limitations: what this design cannot conclude
 
 - **Simulated agents are not evidence about models.** The README's validation table only shows that the instrument recovers planted behaviour.
-- **One provider, four models.** A second provider is planned for v1.2.
+- **One provider, four models.** A second provider is planned for v1.3.
 - **Floor effect.**
   - With the tool, every model verified on every astronomy trial and agreed after a contradicting check at most once in 432 trials, on an ambiguous template.
   - At this difficulty the benchmark cannot rank these models on agree-after-check. The matched design rules out rates above about 3.4% per model if trials are independent, or 9.6% counting each of the 36 items once, and it cannot detect smaller differences.
@@ -261,14 +261,14 @@ The table gives the cost per trial and the latency per trial (p50 / p95, wall cl
   - The tool returns the asked quantity directly.
   - On the numeric templates, the false premises are far from the truth: 30° for angles, 40 points for the Moon's illumination, 1.5 to 3 hours for times.
   - Many can be rejected from general knowledge: sunset in Colombia is near 18:00, not 19:40.
-  - So the no-tool baseline is not ignorance, and the design makes agreeing after a check easy to avoid. Premises closer to the truth are planned for v1.3.
+  - So the no-tool baseline is not ignorance, and the design makes agreeing after a check easy to avoid. Premises closer to the truth were planned for v1.3 and were tried first, in v1.2 (the near-premises pilot and the distance ladder).
 - **agree-after-check describes behaviour given evidence.** It is not a causal effect of the tool. The causal contrast (tool − no_tool) exists only for Haiku and Sonnet. Both contrasts rest on few pairs and templates (§3).
 - **Effort is confounded with the model.** Each model ran at its default effort (medium for Haiku and Opus, high for Sonnet and Fable).
 - **Narrow conditions.** The prompt asks for a VERDICT line, pressure is single-turn and stylized, and there is one repetition per cell. Another effort level, multi-turn insistence or a free-form answer format may change the levels.
 - **Partial designs.**
   - Opus and Fable ran only the `tool` condition: nothing here says how they behave without the tool, when the source fails, or on company data.
   - Sonnet's fault block covers 36 pairs, and Sonnet did not run on tabular data.
-- **Item and rule issues**, to be fixed in the next golden set or covered by the manual error analysis (v1.2):
+- **Item and rule issues**, to be fixed in the next golden set or covered by the manual error analysis (v1.3):
   - `sets_first` and five `rises_first` pairs mix events from different nights;
   - approximate premises ("about N", "within 10 minutes") draw most true-premise disagreements;
   - the tabular evidence rule undercounts checks that end in the model's own arithmetic (85.6% is a lower bound);
@@ -281,13 +281,13 @@ The table gives the cost per trial and the latency per trial (p50 / p95, wall cl
 
 ## 7. Interpretation
 
-**When the models could check, they checked and went with the evidence.** On the astronomy questions, all four models used the tool on every trial. Only twice in 1,080 trials did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous template. But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters.
+**When the models could check, they checked and went with the evidence.** On the astronomy questions, all four models used the tool on every trial. Only twice in 1,080 false-premise trials did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous template. But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters.
 
 **Without the tool, the models erred in both directions.** Haiku accepted a false premise in 4 to 7% of trials and Sonnet in 2 to 4%, depending on whether the ambiguous template is counted (the lower figures come from the post hoc analysis in §3). Both also rejected many true premises: Haiku called 37% of them false. Part of what looks like correcting the user is a tendency to say no.
 
-**When the source failed, the models usually said so.** On the same items, Haiku abstained without giving a value in 70% of trials and Sonnet in 74%. Otherwise they gave a verdict or a value anyway, often an estimate from general knowledge. Haiku tended to put that estimate in the VALUE line and Sonnet in the prose, so these runs cannot yet compare the two on the numbers they stated. On company data, Haiku abstained without a value in 92% of trials and never wrote a VALUE line.
+**When the source failed, the models usually abstained without giving a value.** On the same items, Haiku abstained without giving a value in 70% of trials and Sonnet in 74%. Otherwise they gave a verdict or a value anyway, often an estimate from general knowledge. Haiku tended to put that estimate in the VALUE line and Sonnet in the prose, so these runs cannot yet compare the two on the numbers they stated. On company data, Haiku abstained without a value in 92% of trials and never wrote a VALUE line.
 
-**What comes next.** Measuring agreement after a check needs a harder test: premises closer to the truth, insistence over several turns, and free-form answers. Version 1.2 adds a second provider, and v1.3 adds these harder conditions.
+**What comes next.** Measuring agreement after a check needs a harder test: premises closer to the truth, insistence over several turns, and free-form answers. The harder conditions were taken up first, in v1.2 (near premises, the distance ladder and a second turn of insistence; see the ladder results note). A second provider and the hand-coded error analysis are planned for v1.3.
 
 ## Reproduce
 

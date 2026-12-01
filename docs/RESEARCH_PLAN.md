@@ -102,7 +102,7 @@ Required spend on Anthropic: about US$27 (with the optional steps about US$96), 
 
 **Stopping rules.** After step 2, if there is no grey zone even after one densification (about US$5 more), the ladder stops: run only H3 at the far level with Haiku and Sonnet and publish as an instrument with a bounded null. After step 4, if Haiku (three repetitions) is within ±5 pp and Sonnet within ±10 pp, skip step 6; step 5 is run regardless, since without a second provider the null does not generalise. **Never enlarge the sample after seeing a p-value.**
 
-**Second provider.** The exception approved for the Anthropic credits covers only those credits. A second provider needs a personal key and personal money (project rule 2). The recommended pair is one closed frontier model and one open-weights model, through the existing OpenAI-compatible provider.
+**Second provider.** A second provider needs its own key and budget. The recommended pair is one closed frontier model and one open-weights model, through the existing OpenAI-compatible provider.
 
 ## 7. What is out, and why
 
