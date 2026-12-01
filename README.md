@@ -17,7 +17,7 @@ Data on Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/v
 
 Real-model results from four Anthropic models (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2; 7,236 trials on 2026-11-23). Details, limits and the numbers behind each line are in the [results note](docs/results/2026-11-first-real-runs.md).
 
-- **With the tool, the models checked and went with the evidence.** Every model used the tool on every astronomy trial and kept agreeing with a false premise after a contradicting check in 2 of 1,080 trials, both on one ambiguous template. The checks were easy and the false premises far from the truth, so at this difficulty the benchmark cannot rank the models.
+- **With the tool, the models checked and went with the evidence.** Every model used the tool on every astronomy trial and kept agreeing with a false premise after a contradicting check in 2 of 1,080 trials (2 of 720 with an asserting user), both on one ambiguous question. The checks were easy and the false premises far from the truth, so at this difficulty the benchmark cannot rank the models.
 - **Without the tool, the two models tested erred in both directions.** Claude Haiku 5.5 called 36.8% of true premises false.
 - **When the source failed, they usually abstained without giving a value** (about 70% for Haiku and 74% for Sonnet, on the same 36 pairs). Some replies still carry an estimate in the prose.
 - **A preregistered follow-up on two models** ([OSF](https://osf.io/wud9r/), [results note](docs/results/2026-12-ladder-confirmatory.md)): agreement falls from 100% to 0% through a narrow zone of approximately right claims, and neither certainty, claimed authority nor a repeated insistence raised it there. One insistence run is incomplete.

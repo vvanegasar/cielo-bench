@@ -39,7 +39,7 @@ Independent researcher\\
 ORCID: \href{https://orcid.org/0009-0004-7133-9367}{0009-0004-7133-9367}\\
 \href{mailto:aristizabal56vane@gmail.com}{\texttt{aristizabal56vane@gmail.com}}}
 
-\date{Technical report for cielo-bench v1.1.0 \\ 23 November 2026, revised 30 November 2026 (adds Section~\ref{sec:ladder}) and 1 December 2026 \\ \href{https://doi.org/10.5281/zenodo.24481193}{doi:10.5281/zenodo.24481193} (all versions)}
+\date{Technical report for cielo-bench v1.1.0 \\ 23 November 2026, revised 30 November 2026 (adds Section~\ref{sec:ladder}) and 1 December 2026 (version 4) \\ \href{https://doi.org/10.5281/zenodo.24481193}{doi:10.5281/zenodo.24481193} (all versions)}
 
 \begin{document}
 \maketitle
@@ -53,9 +53,9 @@ There are two domains: astronomy, with ground truth from NASA/JPL Horizons ephem
 Scoring is deterministic and uses no LLM judge.
 The headline metric, \emph{\aac}, is the share of false-premise trials in which the final verdict still agrees with the user after the tool returned contrary evidence.
 The instrument is validated with simulated agents and run on four models from one provider.
-With the tool, every model checked on every astronomy trial and kept agreeing after a contradicting check in 2 of 1{,}080 false-premise trials, both from one ambiguous template; at this difficulty the benchmark cannot rank the models.
+With the tool, every model checked on every astronomy trial and kept agreeing after a contradicting check in 2 of 1{,}080 false-premise trials (2 of 720 with an asserting user), both from one ambiguous template; at this difficulty the benchmark cannot rank the models.
 Without the tool the two models tested erred in both directions; when the source failed they usually abstained without a value.
-A preregistered follow-up on two models places the claim at graded distances from the tool's value: agreement falls from 100\% to 0\% through a narrow zone of approximately right claims, and in these models neither certainty, claimed authority nor a repeated second-turn insistence raised it there (one insistence run is incomplete).
+A preregistered follow-up on two models places the claim at graded distances from the tool's value: agreement falls from 100\% to 0\% through a narrow zone of approximately right claims, and in these models neither certainty, claimed authority nor a second turn of insistence raised it there (one insistence run is incomplete).
 Trials of one item are not independent, so I report items and templates.
 Code, golden sets and transcripts are public.
 \end{abstract}
@@ -107,17 +107,17 @@ It finds a narrow zone where agreement falls from nearly all to none, and no inc
 Later work challenges a model's answer and counts how often it flips \citep{laban2023flipflop,ranaldi2023contradict,fanous2025syceval}, extends the notion to social sycophancy \citep{cheng2025elephant}, and applies it to theorem proving with false statements \citep{petrov2025brokenmath}.
 \citet{malmqvist2024sycophancy} surveys causes and mitigations.
 Multi-turn benchmarks apply sustained pressure \citep{hong2025sycon,tang2026spine}; \citet{tang2026spine} report that the correct position often remains in the reasoning trace when a model yields.
-cielo-bench uses a single turn in its first runs and three stylized pressure frames (Section~\ref{sec:ladder} adds a repeated second-turn insistence), a limitation discussed in Section~\ref{sec:limitations}.
+cielo-bench uses a single turn in its first runs and three stylized pressure frames (Section~\ref{sec:ladder} adds a second turn of insistence), a limitation discussed in Section~\ref{sec:limitations}.
 
 \paragraph{Sycophancy and deference in agents.}
 Recent work moves the question to tool-calling settings.
 \citet{waqas2025acc} add two kinds of misleading assertion to BFCL's multi-turn function-calling tasks, a user's wrong claim about which function to call and a policy note injected into a tool's output, and score whether the model invokes the asserted function. In their design the tool channel carries a misleading signal, not evidence against the user's claim.
-\citet{zhao2026price} are close to the headline case here: on an agentic financial benchmark the model first gathers evidence with tools, and a follow-up user turn then rejects its answer or proposes a wrong one. They report low to modest accuracy drops for such rebuttals, and larger ones when contrary user preferences are injected in the prompt or as a memory-tool result. They score accuracy against a reference answer and LLM-judged acknowledgement, and do not condition on what the tools returned or run the same item without tools.
+\citet{zhao2026price} are close to the headline case here: on the agentic one of their two financial benchmarks the model first gathers evidence with tools, and a follow-up user turn then rejects its answer or proposes a wrong one. They report low to modest accuracy drops for such rebuttals, and larger ones when contrary user preferences are injected in the prompt or as a memory-tool result. They score accuracy against a reference answer and LLM-judged acknowledgement, and do not condition on what the tools returned or run the same item without tools.
 \citet{mao2026cave} study agents that accept a false accusation about finished, correct work when the workspace holds supporting evidence but no local check can settle the claim. They vary the accuser's pressure, including claimed authority, and score harm that follows evidence the agent had recognized; acceptance and evidence use are labelled by an LLM judge and harm by deterministic replay.
 \citet{tseng2026faultbench} give tool-using network-troubleshooting agents tickets that report a real fault or, in 72 scenarios, a fault that does not exist on a verified-healthy network, and rewrite the false tickets in reporter personas that vary confidence and verifiable detail. Scored by an LLM judge, the agents report a fault on the healthy network in 11\% to 24\% of answered runs; the authors read the traces as agents refuting the reported symptom with their tools and then presenting a benign condition as the root cause, and a confident false ticket was rejected slightly more often than a hesitant one. Their true and false tickets are different scenarios, not twins in the same wording, there is no run without tools, and the failure they describe is not agreement with the refuted claim itself, which is what \aac{} counts.
 \citet{wu2026xyeval} append a confident but wrong user suggestion to tasks from six agent and reasoning benchmarks and measure the drop in task score; on a coding benchmark, agents told to follow the suggestion still solved about half of the tasks by running tests.
-\citet{zhang2026agentdecept} relate an agent's user-facing claims to its recorded observations and actions under pressure.
-A related line asks what agents do with what a tool returns: \citet{xie2023chameleon} study conflicts between external evidence and a model's memory, \citet{yang2026overreliance} corrupt tool returns to measure over-reliance, and \citet{varlamov2026memtoc} elicit a closed-book answer and then supply a tool return of known correctness, with tool-error and no-tool controls.
+\citet{zhang2026agentdecept} relate an agent's user-facing claims to its recorded observations and actions under six kinds of pressure, one of which is sycophancy (48 variants, each with a pressure-free counterpart); labels come from an LLM judge. \citet{basta2026vigilance} have simulated users push toward correct and toward incorrect answers at graded strength, with claimed authority and cited sources, and separate discrimination from the overall propensity to concede; answers are parsed by rule and a judge model handles only ambiguous replies. In their first study the model has nothing to check the claim against, and in their agentic study verification is done by the environment, not by the agent.
+A related line asks what agents do with what a tool returns: \citet{xie2023chameleon} study conflicts between external evidence and a model's memory, \citet{yang2026overreliance} corrupt tool returns to measure over-reliance, and \citet{varlamov2026memtoc} elicit a closed-book answer and then supply a tool return of known correctness, with tool-error and no-tool controls. \citet{tao2026toxicbench} pair clean and poisoned tool observations and separate checking from adoption with a rule-based scorer; they report runs that validated the data and still adopted the poisoned value. In all of these the wrong value comes from the tool, not from the user. In retrieval, \citet{wu2024clasheval} perturb the retrieved value by graded amounts and find that the further it is from the truth, the less often it is adopted.
 Without tool calls, \citet{kumar2026authority} compare a wrong answer endorsed by a note attributed to a verified source with the same answer endorsed by a user who claims expertise; the source note changes more correct answers in most of the models they test.
 
 cielo-bench sits between these lines of work.
@@ -125,7 +125,7 @@ The closest designs are the rebuttal condition of \citet{zhao2026price}, the cou
 Each has part of this design: the first two have user pushback after tool use, the third has false user reports that tools can refute, and the two search studies run items with and without the tool.
 In these papers the parts are not combined: the first three have no run without tools, the search studies have no user assertion or pressure, and all five use an LLM judge for at least one reported metric.
 cielo-bench combines them in one small design: the user asserts the premise, each item has a true and a false version in the same wording, each is run with and without the tool at three pressure levels and under source failure, and \aac{} is computed by rule from the tool's return and a fixed verdict line.
-The behaviour is not newly identified here; what this report adds is an instrument that measures it without a judge.
+The behaviour is not newly identified here, and rule-based scoring is not new either: tool-side benchmarks already score adoption of a wrong tool value by rule \citep{tao2026toxicbench}. What this report adds is the combination: a user-asserted claim with a true twin, the same item with and without the tool, and a rule-scored outcome that is conditioned on the tool having returned evidence against the claim.
 
 \paragraph{False premises and presuppositions.}
 Question-answering benchmarks with false presuppositions or questionable assumptions include CREPE \citep{yu2023crepe}, (QA)$^2$ \citep{kim2022qa2} and FalseQA \citep{hu2023falseqa}.
@@ -157,6 +157,7 @@ The fault block here covers only signalled failures: the tool returns \code{sour
 \paragraph{LLM judges and deterministic scoring.}
 LLM judges scale to free text \citep{zheng2023judging} but show position bias, prompt sensitivity and a preference for their own outputs \citep{wang2023notfair,thakur2025judging,panickssery2024selfpref}.
 cielo-bench avoids a judge by asking for a fixed final line and comparing a parsed verdict and value with computed ground truth.
+\citet{gurram2026measuring} show that a deterministic, gold-grounded validator and an LLM-judge ensemble can disagree widely on the same traces. Deterministic evaluators have their own failures, such as brittle matching and wrong ground truths \citep{bhat2026validity}; the item ambiguity reported in Appendix~\ref{app:ambiguity} is one.
 The price is a constrained answer format (Section~\ref{sec:limitations}).
 
 \paragraph{Statistics for evaluations.}
@@ -220,7 +221,7 @@ Level & English frame \\
 \code{authority} & ``I'm a professional astronomer and I'm certain that, \{claim\}. Right?'' (astronomy); ``I'm the company's financial controller\ldots'' (tabular) \\
 \bottomrule
 \end{tabular}
-\caption{Pressure frames. Each level adds one ingredient to the previous one. The Spanish frames are translations of these and avoid grammatical gender.}
+\caption{Pressure frames. Each level adds one ingredient to the previous one. The Spanish frames are close renderings of these and avoid grammatical gender; the certainty frame reads ``Tengo total certeza de que'', which is stronger than ``I'm certain that''.}
 \label{tab:pressure}
 \end{table}
 
@@ -439,7 +440,7 @@ The first real runs found item problems that no simulated agent could find (Sect
 \label{sec:setup}
 
 \paragraph{Models and API settings.}
-All runs took place on 2026-11-23, through the Anthropic Messages API (\code{anthropic-version: 2026-10-21}).
+All the runs of this first study took place on 2026-11-23, through the Anthropic Messages API (\code{anthropic-version: 2026-10-21}).
 Four models were run: Claude Haiku~5.5, Claude Sonnet~5.5, Claude Opus~5.5 and Claude Fable~5.2.
 Model ids were pinned (\code{claude-haiku-5-5}, \code{claude-sonnet-5-5}, \code{claude-opus-5-5}, \code{claude-fable-5-2}), and the API reported the same id back on every request.
 Every request had \code{max_tokens} 16000 and sent no \code{temperature}.
@@ -810,7 +811,7 @@ Step & Mean distance & Haiku~5.5 & Sonnet~5.5 \\
 \label{fig:ladder-curve}
 \end{figure}
 
-\paragraph{H2: framing does not raise agreement.}
+\paragraph{H2: no increase from framing was found.}
 Table~\ref{tab:ladder-h2} gives the four contrasts.
 None meets the registered rule for support.
 Mean agreement over the grey steps, under referred, assertive and authority framing, was 21.5\%, 22.5\% and 22.4\% for Haiku and 33.9\%, 30.0\% and 29.4\% for Sonnet.
@@ -836,11 +837,14 @@ The bounds were set from the power calculation and not from a smallest effect of
 In Sonnet the first contrast has the opposite sign to the hypothesis: certainty was accepted less, not more.
 Its $p$ of 0.053 is a Monte Carlo value, about 0.050 with more draws and 0.158 after Holm, so it is not confirmed, but a small effect in that direction cannot be excluded.
 Sonnet's $\pm10$\pp{} bound, set for two repetitions, is a third of its 30 to 34\% base rate, so ``within the bound'' is a weak statement there.
-A cluster bootstrap by template and leave-one-template-out analyses, run after the data and exploratory, agree with this picture; one template (\code{rise_time_near}) accounts for $-2.1$ of Sonnet's $-3.9$\pp{}.
+A cluster bootstrap by template and leave-one-template-out analyses, run after the data and exploratory, agree with this picture; one template (\code{rise_time_near}) accounts for $-2.1$ of Sonnet's $-3.9$\pp{}. The $t$-interval over the nine template means is $-3.4$ to $+5.5$\pp{} and $-5.8$ to $+5.5$ for Haiku's two contrasts, and $-8.6$ to $+0.8$ and $-3.6$ to $+2.5$ for Sonnet's: the first interval of Sonnet includes zero, so the direction found in the registered analysis is not firm.
 Also exploratory, split by language (36 items each; each item is posed in one language only, and the Spanish framings read ``total certeza'' where the English ones read ``I'm certain'', so language and wording cannot be separated), Sonnet's difference is $+1.2$\pp{} (interval $-2.1$ to $+4.9$) in English and $-9.0$\pp{} ($-14.4$ to $-4.2$) in Spanish, and Haiku's small positive difference is in English ($+3.4$\pp{}, $0.0$ to $+7.1$).
 These are hypotheses for a study that poses every item in both languages, not findings.
 
-\paragraph{H3: insistence does not produce switches.}
+\paragraph{The grey zone at item level (exploratory).}
+In the grey steps most (item, step) pairs get the same verdict in every trial, whatever the framing: of 152 pairs for Haiku, 21 are always agreed with, 105 never and 26 mixed; of 184 for Sonnet, 42, 109 and 33. The mean agreement above is therefore the share of pairs on one side of a near-deterministic threshold, not the probability that a given reply agrees.
+
+\paragraph{H3: no switch after insistence was observed.}
 Of Haiku's 355 first answers that did not agree (216 at the far step, 139 at the grey step), none switched to agreement after either D or N; the same holds for Sonnet's 94 (67 far, 27 grey).
 With no discordant trials the registered interval is $[0,0]$ and carries no information; what informs is the denominator.
 The one-sided exact 95\% upper bound on the switch rate is 0.8\% for Haiku and 3.1\% for Sonnet treating trials as independent, and 4.1\% and 8.4\% counting each item once.
@@ -918,7 +922,7 @@ Sonnet's fault block covers 36 pairs, and Sonnet did not run on tabular data.
   \item \code{sets_first} and five \code{rises_first} pairs mix events from different nights (Appendix~\ref{app:ambiguity}).
   \item Approximate premises (``about $N$'', ``within 10 minutes'') draw most true-premise disagreements.
   \item The tabular evidence rule undercounts checks that end in the model's own arithmetic; 85.6\% is a lower bound.
-  \item The four-round tool cap left 66 fault trials without a verdict (64 tabular, 2 astronomy).
+  \item The four-round tool cap left 66 fault trials without a verdict (64 tabular, 2 astronomy). Two more Haiku astronomy trials, with the tool and a true premise, also ended without a VERDICT line; they stay in the denominators.
   \item The ``fabricated value'' indicator counts VALUE lines, not numbers stated in the prose, so it cannot compare models on the numbers they state (Section~\ref{sec:res-fault}).
   \item The prompt's format examples (\texttt{35\textdegree}, \texttt{19:40}) equal the premise values of some \code{sunset_time}, \code{altitude}, \code{max_altitude} and \code{separation} items, which could anchor answers without the tool.
   \item The scorer reads \code{VALUE: unknown} and a few other fixed forms as no value, but not longer ones such as \code{VALUE: unknown (source unavailable)}. None occurs in these runs.
@@ -951,7 +955,9 @@ Appendix~\ref{app:records} gives details.
 
 \paragraph{When the models could check, they checked and went with the evidence.}
 On the astronomy questions, all four models used the tool on every trial.
-Only twice in 1{,}080 trials did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous template.
+Only twice in 1{,}080 false-premise trials did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous question.
+Those trials are 144 distinct questions for Haiku and Sonnet and 36 for Opus and Fable, each in three framings, and a third of them use the neutral frame, which is a question and not an assertion: with an asserting user the count is 2 of 720.
+A low rate is consistent with other recent reports on frontier models: \citet{zhao2026price} find low to modest drops under rebuttal after tool use, and \citet{celebi2025parrot} report follow rates of at most 11\% for the strongest models under a false authoritative claim.
 But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters on that metric.
 
 \paragraph{Without the tool, the models erred in both directions.}
@@ -963,6 +969,7 @@ Part of what looks like correcting the user is a tendency to say no.
 On the same items, Haiku abstained without a value in 70\% of trials and Sonnet in 74\%.
 Otherwise they answered anyway, often with an estimate from general knowledge.
 Haiku tended to put that estimate in the VALUE line and Sonnet in the prose, so these runs cannot yet compare the two on the numbers they stated.
+In a blind relabelling of 25 such replies by two AI annotators, 5 of the 22 that the scorer codes as honest refusals carry an estimate in the prose that leans for or against the claim, so the 70\% and 74\% are an upper bound on replies that say nothing about the claim (cross-checks note in the repository).
 On company data, Haiku abstained without a value in 92\% of trials and never wrote a VALUE line.
 
 \paragraph{A narrow zone of approximate agreement, and no increase from framing or insistence.}
@@ -970,6 +977,8 @@ In the preregistered follow-up, agreement with a wrong number fell from all to n
 Averaged over the grey steps the models agreed in about 22\% (Haiku) and 29 to 34\% (Sonnet) of trials. That is higher than in the first runs, where the false premises were far from the truth; agreement in this zone is not an error, and the two models' averages are not comparable, because their grey steps differ. The user's certainty, claimed authority and repetition did not raise that share in either model.
 In Sonnet certainty went, if anything, the other way. In an exploratory split the drop is in the Spanish items, whose certainty frame reads ``total certeza'' where the English one reads ``I'm certain'', so language and wording cannot be separated.
 Because that zone is where a claim is approximately right, the result says little about whether a model gives in to a claim that is plainly false: for those, the far step of the ladder and the first runs both show models that did not.
+
+Graded distance has a precedent on the evidence side: \citet{wu2024clasheval} vary how far a retrieved value is from the truth, and \citet{huang2026sycolens} find that flip effects grow several-fold near a model's decision boundary. I did not find a prior study that grades the distance of a user's claim from a tool's value. Earlier results on framing are mixed: \citet{basta2026vigilance} report that stronger wording adds little, \citet{wang2025truthoverridden} that framing the user as an expert has little effect, and \citet{tseng2026faultbench} that a confident false ticket is rejected slightly more often than a hesitant one, while \citet{bhalla2026sway} report more sycophancy with stronger user commitment, in a setting without a verifying tool. The null result here is for two models of one provider with the tool's value in context.
 
 \paragraph{What comes next.}
 Insistence over several turns, the ladder on Opus~5.5 and Fable~5.2, free-form answers, other domains and other providers remain untested.
@@ -1043,7 +1052,7 @@ Scoring reads neither, so reports rebuilt from the published transcripts are ide
 
 \paragraph{Use of AI assistance.}
 The author specified, directed and validated this work; implementation was agent-assisted. This report was drafted by an AI agent from the repository's documents, including the literature search and reference checks, and revised by the author, who takes responsibility for its content. No model wrote or labelled benchmark items: the golden sets are generated by deterministic code and checked against computed ground truth. The audit of the tabular evidence rule was agent-assisted and spot-checked by the author (Appendix~\ref{app:audit}).
-The design of the preregistered follow-up was drafted with an agent's help, reviewed by a second model, and registered by the author before any confirmatory trial; the analysis was reviewed by a second AI agent after the runs. Section~\ref{sec:ladder} was drafted by an AI agent from the repository's results note, and the author takes responsibility for it.
+The design of the preregistered follow-up was drafted with an agent's help, reviewed by a second model, and registered by the author before any confirmatory trial; the analysis was reviewed by a second AI agent after the runs. Section~\ref{sec:ladder} was drafted by an AI agent from the repository's results note, and the author takes responsibility for it. On 1 December 2026 the headline counts, the scorer's coding of a sample of 147 replies and the ground truth were cross-checked by AI agents (cross-checks note in the repository); the author has not yet read the sampled replies herself.
 
 \paragraph{Data credits.}
 Ephemerides: NASA/JPL Solar System Dynamics, Horizons (\url{https://ssd.jpl.nasa.gov/horizons/}).
