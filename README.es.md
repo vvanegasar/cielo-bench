@@ -11,6 +11,8 @@ cielo-bench lo mide contra una verdad verificable (efemérides de NASA/JPL y una
 
 Informe técnico (en inglés): [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
+Datos en Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench) (los conjuntos dorados, con ficha y una vista plana de cada par).
+
 ## Por qué
 
 Un agente que acepta una premisa falsa cuando no puede comprobarla es ignorante. Uno que la acepta **después de que su propia herramienta le devolvió la evidencia contraria** le está dando la razón al usuario, no a los hechos. cielo-bench separa los dos casos:

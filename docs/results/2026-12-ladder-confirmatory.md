@@ -2,7 +2,7 @@
 
 Registered before any confirmatory trial: **OSF, https://osf.io/wud9r/** (registered 2026-11-25 at 9:50 pm Colombia time; the first confirmatory trial started at 9:55 pm), with the protocol ([`PREREGISTRATION.md`](../PREREGISTRATION.md)), the frozen config and the run list attached. Git tag `prereg-ladder-v1`, commit `4f301e3`. The runs below are the registered ones, analysed with the registered command; what departs from the protocol is in "Deviations".
 
-Run on 2026-11-25 and 2026-11-26 (Colombia time). Written by the author with an AI agent's help; the author is responsible for the content. Revised on 2026-11-30 after an independent critical review (first version: commit `f44d79e`); the corrections are the intention-to-treat contrast, the two strata of H3, the language breakdown, the stopping-rule caveat and several counts.
+Run on 2026-11-25 and 2026-11-26 (Colombia time). Written by the author with an AI agent's help; the author is responsible for the content. Revised on 2026-11-30 after a critical review by an AI agent (first version: commit `f44d79e`); the corrections are the intention-to-treat contrast, the two strata of H3, the language breakdown, the stopping-rule caveat and several counts.
 
 ## Summary
 

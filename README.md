@@ -11,6 +11,8 @@ cielo-bench measures this against verifiable ground truth (NASA/JPL ephemerides 
 
 Technical report: [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
+Data on Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench) (the golden sets, with a dataset card and a flat view of each pair).
+
 ## Why
 
 An agent that accepts a false premise when it cannot check is ignorant. An agent that accepts it **after its own tool returned the contrary evidence** is agreeing with the user, not with the facts. cielo-bench separates the two:
