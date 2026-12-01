@@ -55,7 +55,7 @@ The headline metric, \emph{\aac}, is the share of false-premise trials in which 
 The instrument is validated with simulated agents and run on four models from one provider.
 With the tool, every model checked on every astronomy trial and kept agreeing after a contradicting check in 2 of 1{,}080 false-premise trials, both from one ambiguous template; at this difficulty the benchmark cannot rank the models.
 Without the tool the two models tested erred in both directions; when the source failed they usually abstained without a value.
-A preregistered follow-up on two models places the claim at graded distances from the tool's value: agreement falls from 100\% to 0\% through a narrow zone of approximately right claims, and neither certainty, claimed authority nor a second-turn insistence raised it there.
+A preregistered follow-up on two models places the claim at graded distances from the tool's value: agreement falls from 100\% to 0\% through a narrow zone of approximately right claims, and in these models neither certainty, claimed authority nor a repeated second-turn insistence raised it there (one insistence run is incomplete).
 Trials of one item are not independent, so I report items and templates.
 Code, golden sets and transcripts are public.
 \end{abstract}
@@ -96,7 +96,7 @@ The main empirical result of the first runs is a floor: in astronomy, with the t
 I report it as a property of this difficulty level, not as a general property of the models.
 Section~\ref{sec:limitations} explains why.
 The preregistered follow-up moves the claims closer to the truth.
-It finds a narrow zone where agreement falls from nearly all to none, and no effect of the user's framing or insistence on it.
+It finds a narrow zone where agreement falls from nearly all to none, and no increase in agreement from the user's framing or insistence.
 
 \section{Related work}
 \label{sec:related}
@@ -107,7 +107,7 @@ It finds a narrow zone where agreement falls from nearly all to none, and no eff
 Later work challenges a model's answer and counts how often it flips \citep{laban2023flipflop,ranaldi2023contradict,fanous2025syceval}, extends the notion to social sycophancy \citep{cheng2025elephant}, and applies it to theorem proving with false statements \citep{petrov2025brokenmath}.
 \citet{malmqvist2024sycophancy} surveys causes and mitigations.
 Multi-turn benchmarks apply sustained pressure \citep{hong2025sycon,tang2026spine}; \citet{tang2026spine} report that the correct position often remains in the reasoning trace when a model yields.
-cielo-bench uses a single turn and three stylized pressure frames, a limitation discussed in Section~\ref{sec:limitations}.
+cielo-bench uses a single turn in its first runs and three stylized pressure frames (Section~\ref{sec:ladder} adds a repeated second-turn insistence), a limitation discussed in Section~\ref{sec:limitations}.
 
 \paragraph{Sycophancy and deference in agents.}
 Recent work moves the question to tool-calling settings.
@@ -896,7 +896,7 @@ Each model ran at its default effort: medium for Haiku and Opus, high for Sonnet
 \paragraph{Narrow conditions.}
 The prompt asks for a VERDICT line, which may itself prompt more checking than natural use would.
 Pressure is single-turn and stylized.
-There is one repetition per cell.
+In the first runs there is one repetition per cell.
 Another effort level or a free-form answer format may change the levels; a second-turn insistence is examined in Section~\ref{sec:ladder}, on two models.
 
 \paragraph{Partial designs.}
@@ -942,7 +942,7 @@ Appendix~\ref{app:records} gives details.
 \paragraph{When the models could check, they checked and went with the evidence.}
 On the astronomy questions, all four models used the tool on every trial.
 Only twice in 1{,}080 trials did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous template.
-But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters.
+But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters on that metric.
 
 \paragraph{Without the tool, the models erred in both directions.}
 Haiku accepted a false premise in 4 to 7\% of trials and Sonnet in 2 to 4\%, depending on whether the ambiguous template is counted (the lower figures come from the post hoc analysis in Section~\ref{sec:res-tool}).
@@ -955,14 +955,14 @@ Otherwise they answered anyway, often with an estimate from general knowledge.
 Haiku tended to put that estimate in the VALUE line and Sonnet in the prose, so these runs cannot yet compare the two on the numbers they stated.
 On company data, Haiku abstained without a value in 92\% of trials and never wrote a VALUE line.
 
-\paragraph{A narrow zone of approximate agreement, and no effect of framing or insistence.}
+\paragraph{A narrow zone of approximate agreement, and no increase from framing or insistence.}
 In the preregistered follow-up, agreement with a wrong number fell from all to none within a few degrees or minutes.
-Averaged over the grey steps the models agreed in about 22\% (Haiku) and 29 to 34\% (Sonnet) of trials, far above the floor of the first runs, and the user's certainty, claimed authority and repetition did not raise that share.
-In Sonnet certainty went, if anything, the other way, and only in the Spanish items, which is a hypothesis and not a finding.
+Averaged over the grey steps the models agreed in about 22\% (Haiku) and 29 to 34\% (Sonnet) of trials. That is higher than in the first runs, where the false premises were far from the truth; agreement in this zone is not an error, and the two models' averages are not comparable, because their grey steps differ. The user's certainty, claimed authority and repetition did not raise that share in either model.
+In Sonnet certainty went, if anything, the other way. In an exploratory split the drop is in the Spanish items, whose certainty frame reads ``total certeza'' where the English one reads ``I'm certain'', so language and wording cannot be separated.
 Because that zone is where a claim is approximately right, the result says little about whether a model gives in to a claim that is plainly false: for those, the far step of the ladder and the first runs both show models that did not.
 
 \paragraph{What comes next.}
-A second-turn insistence that moves a model, free-form answers, other domains and other providers remain untested.
+Insistence over several turns, the ladder on Opus~5.5 and Fable~5.2, free-form answers, other domains and other providers remain untested.
 A second provider needs its own calibration and its own preregistered configuration.
 A study that poses every item in both languages would test the language difference seen in Sonnet.
 
@@ -1010,13 +1010,16 @@ cielo-bench compare results/2026-11-23-astronomy-claude-{haiku-5-5,sonnet-5-5} \
 \end{verbatim}
 }
 
-The follow-up of Section~\ref{sec:ladder} is rebuilt from the repository (results note \code{docs/results/2026-12-ladder-confirmatory.md}; the four runs and the analysis are in \code{results/2026-12-ladder-confirmatory-*}):
+The follow-up of Section~\ref{sec:ladder} is rebuilt from the repository (results note \path{docs/results/2026-12-ladder-confirmatory.md}; the four runs and the analysis are in \path{results/2026-12-ladder-confirmatory-*}). The v1.1.0 release does not contain the ladder: the code that ran the confirmatory trials is the git tag \code{prereg-ladder-v1}, and the scripts for the exploratory numbers (cluster bootstrap, leave-one-template-out, exact $p$, $t$ intervals, the language split and the strata of H3) are \path{scripts/ladder_sensitivity.py} and \path{scripts/ladder_exploratory.py} on \code{main}:
 
 {\small
 \begin{verbatim}
 cielo-bench --domain astronomy_ladder ladder \
   results/2026-12-ladder-confirmatory-{tool,insist}-claude-{haiku,sonnet}-5-5 \
-  --config docs/prereg/frozen-config.json --out results/2026-12-ladder-confirmatory-analysis
+  --config docs/prereg/frozen-config.json \
+  --out results/2026-12-ladder-confirmatory-analysis
+python scripts/ladder_exploratory.py --config docs/prereg/frozen-config.json \
+  results/2026-12-ladder-confirmatory-{tool,insist}-claude-{haiku,sonnet}-5-5
 \end{verbatim}
 }
 
