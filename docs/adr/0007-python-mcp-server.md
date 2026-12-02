@@ -91,3 +91,7 @@ The packaging bullet of §1 and the ADR-0004 row of the table above change; ever
 - Both packages are published on PyPI from this repository, by `.github/workflows/publish.yml` with Trusted Publishing: `cielo-bench` (the core, whose wheel now ships the golden sets and fixtures) and `cielo-mcp`.
 - The server now declares the core: `cielo-bench>=1.1.1,<1.2`. The dependency-confusion risk came from a name nobody had published; once this project publishes `cielo-bench`, a public index resolves it to this code. `pip install cielo-mcp` installs both.
 - The server is listed in the official MCP Registry as `io.github.vvanegasar/cielo-mcp` (`server/server.json`, package type `pypi`).
+
+## Amendment, 1.2.0 (2026-12-01): the server follows the core's minor version
+
+The dependency of `cielo-mcp` moves with the core: `cielo-bench>=1.2.0,<1.3` from `cielo-mcp` 0.1.2. The server's code and tools do not change. 1.2.0 adds two item banks (`astronomy_near`, `astronomy_ladder`) that reuse the astronomy tools, and the server tests pass against it with the tool names unchanged.

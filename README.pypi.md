@@ -72,7 +72,7 @@ Ephemerides: NASA/JPL Solar System Dynamics, Horizons. The tabular data is synth
 
 ## Citation
 
-> Vanegas Aristizábal, V. (2026). *cielo-bench: Check or agree? A benchmark of whether tool-using AI agents verify a user's claim or agree with it* (v1.1.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24441942
+> Vanegas Aristizábal, V. (2026). *cielo-bench: Check or agree? A benchmark of whether tool-using AI agents verify a user's claim or agree with it* (v1.2.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24441942
 
 The DOI is Zenodo's concept DOI: it covers every version and resolves to the latest one. See [CITATION.cff](https://github.com/vvanegasar/cielo-bench/blob/main/CITATION.cff).
 

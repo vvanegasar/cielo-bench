@@ -5,7 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-Toward 1.2: a harder test. The v1.1 results sat on the difficulty floor (every model checked on every astronomy trial), so this work makes the instrument harder before adding a second provider. The v1 golden set (`418b7670…`) and the v1.1 results are unchanged.
+## [1.2.0] - 2026-12-01
+
+A harder test. The v1.1 results sat on the difficulty floor (every model checked on every astronomy trial), so this release makes the instrument harder: two new item banks, a framing-by-distance design with a preregistered analysis, and a follow-up condition. The golden sets of 1.1 (`astronomy-v1` `418b7670…`, `tabular-v1` `19ecd576…`) and the 1.1 results are unchanged. A second provider is not in this release.
 
 ### Added
 
@@ -39,6 +41,12 @@ Toward 1.2: a harder test. The v1.1 results sat on the difficulty floor (every m
 - **The standard report no longer crashes for a run with no standard condition** (for example only `tool_insist`).
 - **The scorer reads `VALUE: unknown (…)` as no value.** A line that opens with a no-value word and then only explains, with no digit, states nothing. One with a digit ("unknown (about 18:00)") still counts as stating a value.
 - A golden set carries only the premise rules of its own templates, so adding templates does not change the hash of an existing set.
+
+### Packaging
+
+- `cielo-bench` 1.2.0 ships the four golden sets and their fixtures in the wheel (`verify` passes offline for every domain, installed outside the repository).
+- `cielo-mcp` 0.1.2 declares `cielo-bench>=1.2.0,<1.3`; its code and tools are unchanged, and the metadata now points to the concept DOI of the report and to the project page.
+- The preregistered ladder analysis and its runs are tagged `prereg-ladder-v1`; the code that ran them is also part of this release, so `pip install cielo-bench==1.2.0` contains the `ladder` command.
 
 ## [1.1.1] - 2026-11-23
 

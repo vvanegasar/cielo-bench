@@ -283,7 +283,7 @@ Efemérides: NASA/JPL Solar System Dynamics, Horizons. Los datos tabulares son s
 
 Ver [CITATION.cff](CITATION.cff):
 
-> Vanegas Aristizábal, V. (2026). *cielo-bench: Check or agree? A benchmark of whether tool-using AI agents verify a user's claim or agree with it* (v1.1.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24441942
+> Vanegas Aristizábal, V. (2026). *cielo-bench: Check or agree? A benchmark of whether tool-using AI agents verify a user's claim or agree with it* (v1.2.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24441942
 
 El DOI es el DOI de concepto de Zenodo: cubre todas las versiones y lleva a la más reciente. Cada versión tiene además su propio DOI en Zenodo.
 
