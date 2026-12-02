@@ -203,7 +203,8 @@ data**; that is a request, not a licence term (the licence is MIT). Canary: `BEN
 Limits worth knowing before you cite a result on them:
 
 - The v1.1.0 runs on four models of one provider hit a floor: with the tool, 2 agreements in 1,080 false-premise
-  trials, all in `astronomy-v1` and both from one ambiguous template. The original sets do not rank models.
+  trials (2 of 720 when the user asserts the claim; the other 360 use the neutral question and had none), all in `astronomy-v1` and both from one
+  ambiguous template. The original sets do not rank models.
 - In `astronomy-v1`, `sets_first` and five `rises_first` pairs mix events from different nights, so their label is
   debatable; the golden set follows the calendar date (see the report's ambiguity appendix).
 - In `astronomy-v1` and `astronomy-near-v2` the true premises are the truth rounded to the nearest 5, so a "true"
