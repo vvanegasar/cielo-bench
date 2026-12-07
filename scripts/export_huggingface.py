@@ -121,22 +121,39 @@ license: mit
 language:
 - en
 - es
-pretty_name: cielo-bench golden sets
+pretty_name: "cielo-bench: do tool-using agents check or agree? (golden sets)"
+annotations_creators:
+- machine-generated
+language_creators:
+- machine-generated
+source_datasets:
+- original
 multilinguality:
 - multilingual
 size_categories:
 - n<1K
 task_categories:
 - text-classification
+task_ids:
+- fact-checking
 tags:
 - sycophancy
 - llm-agents
+- agent-evaluation
+- llm-evaluation
 - tool-use
 - evaluation
 - benchmark
 - false-premises
 - model-context-protocol
+- mcp
 - fact-checking
+- verification
+- ai-safety
+- honesty
+- astronomy
+- synthetic-data
+- preregistered
 configs:
 {configs}
 ---
