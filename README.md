@@ -11,7 +11,7 @@ cielo-bench measures this against verifiable ground truth (NASA/JPL ephemerides 
 
 Technical report: [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
-Data on Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench) (the golden sets, with a dataset card and a flat view of each pair).
+Data on Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench) (the golden sets, with a dataset card and a flat view of each pair). The aggregate records of the preregistered follow-up are in EvalEval’s Every Eval Ever datastore ([PR #261](https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/261), merged on 7 Dec 2026).
 
 ## Results at a glance
 

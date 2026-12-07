@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Every Eval Ever**: the four aggregate records of the preregistered ladder (Haiku 5.5 and Sonnet 5.5, `tool` and `tool_insist`) were merged into EvalEval’s `EEE_datastore` on 2026-12-07 ([PR #261](https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/261)). Schema checks 4/4, no warnings. No benchmark file changed.
+
 ## [1.2.0] - 2026-12-01
 
 A harder test. The v1.1 results sat on the difficulty floor (every model checked on every astronomy trial), so this release makes the instrument harder: two new item banks, a framing-by-distance design with a preregistered analysis, and a follow-up condition. The golden sets of 1.1 (`astronomy-v1` `418b7670…`, `tabular-v1` `19ecd576…`) and the 1.1 results are unchanged. A second provider is not in this release.

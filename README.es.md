@@ -11,7 +11,7 @@ cielo-bench lo mide contra una verdad verificable (efemérides de NASA/JPL y una
 
 Informe técnico (en inglés): [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
-Datos en Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench) (los conjuntos dorados, con ficha y una vista plana de cada par).
+Datos en Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench) (los conjuntos dorados, con ficha y una vista plana de cada par). Los registros agregados del seguimiento preregistrado están en Every Eval Ever, el almacén de resultados de EvalEval ([PR #261](https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/261), fusionado el 7-dic-2026).
 
 ## Resultados de un vistazo
 
