@@ -27,6 +27,7 @@ Bib keys use the arXiv year for arXiv-only entries and the venue year for entrie
 | `petrov2025brokenmath` | BrokenMath: A Benchmark for Sycophancy in Theorem Proving with LLMs | Petrov, Dekoninck, Vechev | 2025 | arXiv:2510.04721 | https://arxiv.org/abs/2510.04721 |
 | `hong2025sycon` † | Measuring Sycophancy of Language Models in Multi-turn Dialogues | Hong, Byun, Kim, Shu, Choi | 2025 | Findings of EMNLP 2025, pp. 2239–2259 (arXiv journal-ref); arXiv:2505.23840 | https://arxiv.org/abs/2505.23840 |
 | `tang2026spine` † | SPINE: Measuring LLM Sycophancy under Sustained Multi-Turn Pressure | Tang, Wei, Jiang, Huang | 2026 | arXiv:2609.09090 | https://arxiv.org/abs/2609.09090 |
+| `ye2026counts` † | What Counts as AI Sycophancy? A Taxonomy and Expert Survey of a Fragmented Construct | Ye, Ibrahim, Bo, Cheng, Mattsson, Vennemeyer, Kraut, Rathje | 2026 | arXiv:2605.21778 (cs.AI; v1 20 May 2026; no comment field) | https://arxiv.org/abs/2605.21778 (arXiv metadata API, checked 2026-12-07; HTML read verbatim for about the first 40,000 of 218,064 characters: abstract, introduction, taxonomy definitions and Table 1 counts) |
 
 ## Sycophancy, deference and tool evidence in agents
 
@@ -43,6 +44,7 @@ Bib keys use the arXiv year for arXiv-only entries and the venue year for entrie
 | `varlamov2026memtoc` † | MemToC: Benchmarking Memory-Tool Conflict Resolution in Large Language Models | Varlamov, Zinnatullin, Rykov, Panchenko, Alimova | 2026 | arXiv:2608.26295 | https://arxiv.org/abs/2608.26295 |
 | `kumar2026authority` † | Authority Bias in Language Models: Source Deference and User Agreement Are Not Interchangeable | Kumar, Chopra | 2026 | arXiv:2609.37616 (record comment: accepted at NeurIPS 2026, main conference) | https://arxiv.org/abs/2609.37616 |
 | `sheng2026envtrust` † | When Agents Overtrust Environmental Evidence: An Extensible Agentic Framework for Benchmarking Evidence-Grounding Defects in LLM Agents | Sheng, Wang, Zhou | 2026 | arXiv:2605.08828 (cs.AI; v1 9 May 2026, v2 12 May 2026; no comment field) | https://arxiv.org/abs/2605.08828 (arXiv metadata API, checked 2026-12-07; the HTML version was read for the abstract, threat model, setup, headline result and related work, about the first 40,000 of 86,847 characters verbatim) |
+| `xiang2026memsyco` † | MemSyco-Bench: Benchmarking Sycophancy in Agent Memory | Xiang, Chen, Tang, Wei, Ning, Lin, Zhang, Su | 2026 | arXiv:2607.01071 (cs.IR, cs.AI; v1 1 Jul 2026, v3 15 Oct 2026; no comment field) | https://arxiv.org/abs/2607.01071 (arXiv metadata API, checked 2026-12-07; HTML read verbatim for about 80,000 of 175,413 characters: abstract, sections 1 to 5, references) |
 
 ## False premises and presuppositions
 
