@@ -1,0 +1,51 @@
+# Publish server/server.json (io.github.vvanegasar/cielo-mcp) to the official MCP Registry.
+# GitHub Actions OIDC proves the repository owner, so no token or device code is needed.
+# The registry checks that the PyPI package of that version exists and names the server
+# ("mcp-name:" in its README), so this runs after the publish workflow, or by hand.
+name: mcp-registry
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [publish]
+    types: [completed]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish server.json to the MCP Registry
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBLISHER_VERSION: v1.8.10
+      PUBLISHER_SHA256: 32d287ed6fb7dc04eddd2621097784c06a355b2348b35ccc630a1643aa75ff4a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install mcp-publisher (pinned version and checksum)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/mcp-publisher.tar.gz" \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${PUBLISHER_SHA256}  $RUNNER_TEMP/mcp-publisher.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" --version
+      - name: The server.json version is on PyPI
+        working-directory: server
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('server.json'))['version'])")
+          curl -fsS "https://pypi.org/pypi/cielo-mcp/${version}/json" > /dev/null
+          echo "cielo-mcp ${version} is on PyPI"
+      - name: Log in with GitHub OIDC and publish
+        working-directory: server
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
