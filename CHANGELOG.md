@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Hugging Face dataset card metadata** (2026-12-07, dataset commit `161eb5a`): a descriptive title, `task_ids: fact-checking`, `annotations_creators` and `language_creators: machine-generated`, `source_datasets: original`, and topic tags (`agent-evaluation`, `llm-evaluation`, `verification`, `ai-safety`, `honesty`, `mcp`, `astronomy`, `synthetic-data`, `preregistered`). The data files did not change.
 - **Hugging Face dataset card: author links** (2026-12-07, dataset commit `14d29c1`): the card links the author's website and ORCID, in the links list and in the credits line.
+- **Technical report, version 5, published on Zenodo** (2026-12-07; [DOI 10.5281/zenodo.24955799](https://doi.org/10.5281/zenodo.24955799); the concept DOI `10.5281/zenodo.24481193` is unchanged and now resolves to it). It adds the author's reading of the seven sampled replies, the "2 of 720" count, 14 keywords, and related works for the software release and the Every Eval Ever pull request.
 
 ### Fixed
 - **The README sentence on the `act-vs-answer` checkpoint** said "an unsafe write in 159 of 216". That figure scores each of the 72 blind trials against three false worlds, so it is not 216 trials. It now reads "53 of 72 trials".
