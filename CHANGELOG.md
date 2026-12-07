@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - The incomplete Sonnet insistence run is described the same way everywhere: it stopped early when the API account ran out of credit, and 152 trials were excluded under the protocol's exclusion rule.
   - The README states which models did the implementation and the cross-checks (Claude Code; Claude Fable 5.2 for the blind relabelling), that the author's reading of the sampled replies is in progress, and that the `act-vs-answer` branch is an exploratory, unreviewed and unmerged checkpoint.
   - The README status is v1.2, and the benchmark card says which golden sets it describes.
+  - The Hugging Face dataset card and the script that writes it (`scripts/export_huggingface.py`) now give the same headline, link the Every Eval Ever records and carry the README's authorship statement (2026-12-07, dataset commit `20bc46b`). The data files did not change.
 
 ## [1.2.0] - 2026-12-01
 

@@ -65,7 +65,8 @@ def test_the_card_lists_every_config_with_computed_numbers_and_the_checksums(exp
         assert f"| `{entry['name']}` | {entry['stats']['rows']} |" in card
         assert entry["file_sha256"] in card and entry["doc_sha256"] in card
     assert "default: true" in card and "canary GUID" in card
-    assert "implementation, including this card and the export script, is agent-assisted" in card
+    assert "including this card and the export script, are agent-assisted" in card
+    assert "Claude Code" in card and "independent researcher" not in card
     for domain in ("astronomy", "astronomy_near", "astronomy_ladder", "tabular"):
         assert f"`{domain}`" in card
     checks = (out / "checksums.sha256").read_text(encoding="utf-8")
