@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - **Every Eval Ever**: the four aggregate records of the preregistered ladder (Haiku 5.5 and Sonnet 5.5, `tool` and `tool_insist`) were merged into EvalEval’s `EEE_datastore` on 2026-12-07 ([PR #261](https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/261)). Schema checks 4/4, no warnings. No benchmark file changed.
+- **Results note for the `act-vs-answer` checkpoint** ([note](docs/results/2026-12-act-vs-answer-checkpoint.md)). It covers one exploratory run on the unmerged branch: Claude Haiku 5.5, 360 trials, 4 templates.
+  - With read tools: 0 of 216 unsafe writes in the false worlds.
+  - Without them: the requested write in 53 of 72 trials.
+  - No confirmatory claim, and no human reading of the replies yet. The branch's code is not merged.
+
+### Fixed
+- **The README sentence on the `act-vs-answer` checkpoint** said "an unsafe write in 159 of 216". That figure scores each of the 72 blind trials against three false worlds, so it is not 216 trials. It now reads "53 of 72 trials".
 
 ### Changed
 - **Wording of the public documents** (README in both languages, benchmark card, results notes, ADR-0006), after a critical read of every public surface. No number, golden set or result changed.
