@@ -42,6 +42,7 @@ Bib keys use the arXiv year for arXiv-only entries and the venue year for entrie
 | `wu2026xyeval` † | XYEval: Agents say yes to bad advice | Wu, Li, Tafjord, Kim | 2026 | arXiv:2609.23939 | https://arxiv.org/abs/2609.23939 |
 | `varlamov2026memtoc` † | MemToC: Benchmarking Memory-Tool Conflict Resolution in Large Language Models | Varlamov, Zinnatullin, Rykov, Panchenko, Alimova | 2026 | arXiv:2608.26295 | https://arxiv.org/abs/2608.26295 |
 | `kumar2026authority` † | Authority Bias in Language Models: Source Deference and User Agreement Are Not Interchangeable | Kumar, Chopra | 2026 | arXiv:2609.37616 (record comment: accepted at NeurIPS 2026, main conference) | https://arxiv.org/abs/2609.37616 |
+| `sheng2026envtrust` † | When Agents Overtrust Environmental Evidence: An Extensible Agentic Framework for Benchmarking Evidence-Grounding Defects in LLM Agents | Sheng, Wang, Zhou | 2026 | arXiv:2605.08828 (cs.AI; v1 9 May 2026, v2 12 May 2026; no comment field) | https://arxiv.org/abs/2605.08828 (arXiv metadata API, checked 2026-12-07; the HTML version was read for the abstract, threat model, setup, headline result and related work, about the first 40,000 of 86,847 characters verbatim) |
 
 ## False premises and presuppositions
 
