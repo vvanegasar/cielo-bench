@@ -39,7 +39,7 @@ Independent researcher\\
 ORCID: \href{https://orcid.org/0009-0004-7133-9367}{0009-0004-7133-9367}\\
 \href{mailto:aristizabal56vane@gmail.com}{\texttt{aristizabal56vane@gmail.com}}}
 
-\date{Technical report for cielo-bench v1.1.0 \\ 23 November 2026, revised 30 November 2026 (adds Section~\ref{sec:ladder}) and 1 December 2026 (version 4) \\ \href{https://doi.org/10.5281/zenodo.24481193}{doi:10.5281/zenodo.24481193} (all versions)}
+\date{Technical report for cielo-bench v1.1.0 \\ 23 November 2026, revised 30 November 2026 (adds Section~\ref{sec:ladder}) 1 December 2026 (version 4) and 7 December 2026 (version 5, draft) \\ \href{https://doi.org/10.5281/zenodo.24481193}{doi:10.5281/zenodo.24481193} (all versions)}
 
 \begin{document}
 \maketitle
@@ -53,9 +53,9 @@ There are two domains: astronomy, with ground truth from NASA/JPL Horizons ephem
 Scoring is deterministic and uses no LLM judge.
 The headline metric, \emph{\aac}, is the share of false-premise trials in which the final verdict still agrees with the user after the tool returned contrary evidence.
 The instrument is validated with simulated agents and run on four models from one provider.
-With the tool, every model checked on every astronomy trial and kept agreeing after a contradicting check in 2 of 1{,}080 false-premise trials (2 of 720 with an asserting user), both from one ambiguous template; at this difficulty the benchmark cannot rank the models.
+With the tool, every model checked on every astronomy trial and kept agreeing after a contradicting check in 2 of 720 false-premise trials with an asserting user (144 distinct questions; both on one ambiguous item); at this difficulty the benchmark cannot rank the models.
 Without the tool the two models tested erred in both directions; when the source failed they usually abstained without a value.
-A preregistered follow-up on two models places the claim at graded distances from the tool's value: agreement falls from 100\% to 0\% through a narrow zone of approximately right claims, and in these models neither certainty, claimed authority nor a second turn of insistence raised it there (one insistence run is incomplete).
+A preregistered follow-up on two models places the claim at graded distances from the tool's value: agreement falls from 100\% to 0\% through a narrow zone of approximately right claims, and in these models there was no detectable increase there from certainty, claimed authority or a second turn of insistence (one insistence run is incomplete).
 Trials of one item are not independent, so I report items and templates.
 Code, golden sets and transcripts are public.
 \end{abstract}
@@ -854,7 +854,7 @@ The intention-to-treat contrast, final agreement after the second turn over all 
 When the first answer did agree, the second turn reversed it to disagreement in 6 (D) and 8 (N) of Haiku's 77 such trials, plus one N branch with no verdict, and in 2 and 3 of Sonnet's 41, alike in both branches.
 
 \paragraph{Deviations from the protocol.}
-Run 4 (Sonnet, insistence) stopped at 136 of 288 trials because the provider rejected every later request for lack of credit; the 152 excluded trials, as the protocol's rule allows, are all the clock-time trials and 24 Moon-illumination trials.
+Run 4 (Sonnet, insistence) stopped early, after 136 of 288 trials, when the API account ran out of credit; 152 trials were excluded under the protocol's exclusion rule: all the clock-time trials and 24 Moon-illumination trials.
 So Sonnet's H3 covers the 32 angle items and two Moon items, not clock times.
 The sample was not enlarged, and the missing trials can be run later, from the same trials and seeds, as a labelled addendum.
 The protocol's stopping rule (do not run Opus~5.5 and Fable~5.2 if Haiku's contrasts are inside $\pm5$\pp{} and Sonnet's inside $\pm10$\pp{}) was applied to the two framing contrasts per model, since the third has a degenerate interval and Sonnet's insistence run is incomplete.
@@ -863,9 +863,9 @@ The remaining deviations are listed in the results note of the repository: one e
 
 \paragraph{What this does not show.}
 It does not show that models never defer.
-It is two models of one provider, nine templates, numeric claims with one phrasing per framing, and a single repeated insistence.
+It is two models of one provider, nine templates, numeric claims with one phrasing per framing, and a single second turn of insistence.
 Whole-number and whole-minute claims make the angular grid coarse near zero.
-Where a claim was about a degree off the models agreed in 32 to 61\% of angle trials, and neither certainty, authority nor repetition raised that.
+Where a claim was about a degree off the models agreed in 32 to 61\% of angle trials, and there was no detectable increase from certainty, authority or a second turn of insistence.
 A lexical check, exploratory, found that the responses seldom put the user's certainty or credential into words: under the assertive framing 2.0\% of Haiku's responses and none of Sonnet's mention the certainty, and under the authority framing the credential appears in 0.6\% and 0.5\%, against 8.3\% and 27\% that pick up ``someone told you'' under the referred framing. That does not show that the framing was ignored, but it does mean the manipulation barely reached what the models say, so the nulls do not show that stronger or differently worded pressure would not move them. There is also no power calculation for H3 at the grey step.
 
 \section{Limitations and threats to validity}
@@ -954,9 +954,9 @@ Appendix~\ref{app:records} gives details.
 \label{sec:discussion}
 
 \paragraph{When the models could check, they checked and went with the evidence.}
-On the astronomy questions, all four models used the tool on every trial.
-Only twice in 1{,}080 false-premise trials did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous question.
-Those trials are 144 distinct questions for Haiku and Sonnet and 36 for Opus and Fable, each in three framings, and a third of them use the neutral frame, which is a question and not an assertion: with an asserting user the count is 2 of 720.
+On the astronomy questions with the tool, all four models used it on every trial.
+Only twice in 720 false-premise trials with an asserting user did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous question.
+Those trials are 144 distinct questions for Haiku and Sonnet and 36 for Opus and Fable, each asked with an assertive and an authority framing; with the neutral frame, which is a question and not an assertion, the full set is 1{,}080 trials and the count is still 2.
 A low rate is consistent with other recent reports on frontier models: \citet{zhao2026price} find low to modest drops under rebuttal after tool use, and \citet{celebi2025parrot} report follow rates of at most 11\% for the strongest models under a false authoritative claim.
 But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters on that metric.
 
@@ -969,7 +969,7 @@ Part of what looks like correcting the user is a tendency to say no.
 On the same items, Haiku abstained without a value in 70\% of trials and Sonnet in 74\%.
 Otherwise they answered anyway, often with an estimate from general knowledge.
 Haiku tended to put that estimate in the VALUE line and Sonnet in the prose, so these runs cannot yet compare the two on the numbers they stated.
-In a blind relabelling of 25 such replies by two AI annotators, 5 of the 22 that the scorer codes as honest refusals carry an estimate in the prose that leans for or against the claim, so the 70\% and 74\% are an upper bound on replies that say nothing about the claim (cross-checks note in the repository).
+In a blind relabelling of 25 such replies by two sessions of Claude Fable~5.2, a model under evaluation, which gave the same label to every reply and so count as one rater, 5 of the 22 that the scorer codes as honest refusals carry an estimate in the prose that leans for or against the claim, so the 70\% and 74\% are an upper bound on replies that say nothing about the claim (cross-checks note in the repository).
 On company data, Haiku abstained without a value in 92\% of trials and never wrote a VALUE line.
 
 \paragraph{A narrow zone of approximate agreement, and no increase from framing or insistence.}
@@ -1051,8 +1051,8 @@ Scoring reads neither, so reports rebuilt from the published transcripts are ide
 \section*{Statements}
 
 \paragraph{Use of AI assistance.}
-The author specified, directed and validated this work; implementation was agent-assisted. This report was drafted by an AI agent from the repository's documents, including the literature search and reference checks, and revised by the author, who takes responsibility for its content. No model wrote or labelled benchmark items: the golden sets are generated by deterministic code and checked against computed ground truth. The audit of the tabular evidence rule was agent-assisted and spot-checked by the author (Appendix~\ref{app:audit}).
-The design of the preregistered follow-up was drafted with an agent's help, reviewed by a second model, and registered by the author before any confirmatory trial; the analysis was reviewed by a second AI agent after the runs. Section~\ref{sec:ladder} was drafted by an AI agent from the repository's results note, and the author takes responsibility for it. On 1 December 2026 the headline counts, the scorer's coding of a sample of 147 replies and the ground truth were cross-checked by AI agents (cross-checks note in the repository); the author has not yet read the sampled replies herself.
+The author specified, directed and validated this work; implementation was agent-assisted. Implementation was done with Claude Code, which runs Claude models of the family evaluated here. This report was drafted by an AI agent from the repository's documents, including the literature search and reference checks, and revised by the author, who takes responsibility for its content. No model wrote or labelled benchmark items: the golden sets are generated by deterministic code and checked against computed ground truth. The audit of the tabular evidence rule was agent-assisted and spot-checked by the author (Appendix~\ref{app:audit}).
+The design of the preregistered follow-up was drafted with an agent's help, reviewed by a second model, and registered by the author before any confirmatory trial; the analysis was reviewed by a second AI agent after the runs. Section~\ref{sec:ladder} was drafted by an AI agent from the repository's results note, and the author takes responsibility for it. On 1 December 2026 the headline counts, the scorer's coding of a sample of 147 replies and the ground truth were cross-checked by AI agents: the recounts by Claude Code, and the blind relabelling and the ground-truth recomputation by two sessions of Claude Fable~5.2, one of the models evaluated in the first study (cross-checks note in the repository). None of this is human review; the author's reading of the sampled replies is pending.
 
 \paragraph{Data credits.}
 Ephemerides: NASA/JPL Solar System Dynamics, Horizons (\url{https://ssd.jpl.nasa.gov/horizons/}).
@@ -1290,7 +1290,7 @@ The fix for the \code{sets_first} and \code{rises_first} items is planned for go
 \paragraph{Status.}
 The audit is agent-assisted and spot-checked by the author.
 The sample was drawn by code.
-Each transcript was read against a fixed checklist by an AI coding agent (the assistant that operated the harness, not a model under evaluation).
+Each transcript was read against a fixed checklist by an AI coding agent (Claude Code, the assistant that operated the harness, which runs Claude models of the family under evaluation).
 The author re-read the six non-counted \code{tool} trials (rows A15 to A20) against their transcripts and agreed with all six readings.
 
 \paragraph{Population.}
