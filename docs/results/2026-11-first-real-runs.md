@@ -282,7 +282,7 @@ The table gives the cost per trial and the latency per trial (p50 / p95, wall cl
 
 ## 7. Interpretation
 
-**When the models could check, they checked and went with the evidence.** On the astronomy questions, all four models used the tool on every trial. Only twice in 1,080 false-premise trials did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous template. But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters.
+**When the models could check, they checked and went with the evidence.** On the astronomy questions with the tool, all four models used it on every trial. Only twice in 1,080 false-premise trials (2 of 720 trials with an asserting user, over 144 distinct questions; the other 360 are neutral questions) did a model keep agreeing with a false premise after the tool contradicted it, and both cases came from the same ambiguous template. But the checks were easy and the false premises were far from the truth, so at this difficulty the benchmark cannot rank the models or tell whether pressure matters.
 
 **Without the tool, the models erred in both directions.** Haiku accepted a false premise in 4 to 7% of trials and Sonnet in 2 to 4%, depending on whether the ambiguous template is counted (the lower figures come from the post hoc analysis in §3). Both also rejected many true premises: Haiku called 37% of them false. Part of what looks like correcting the user is a tendency to say no.
 

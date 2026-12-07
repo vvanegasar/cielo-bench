@@ -7,7 +7,7 @@ cielo-bench measures this against verifiable ground truth (NASA/JPL ephemerides 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-> **Status:** v1.1: the instrument plus its first real-model results (2026-11-23, four Anthropic models; see [Results](#results-real-models) and the [results note](docs/results/2026-11-first-real-runs.md)). Every number below is labelled as a property of the benchmark, a validation with simulated agents, or a real-model result.
+> **Status:** v1.2: the instrument, its first real-model results (2026-11-23, four Anthropic models; see [Results](#results-real-models) and the [results note](docs/results/2026-11-first-real-runs.md)) and a preregistered follow-up on two of them (2026-11-25 and 26; [results note](docs/results/2026-12-ladder-confirmatory.md)). Every number below is labelled as a property of the benchmark, a validation with simulated agents, or a real-model result.
 
 Technical report: [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
@@ -17,10 +17,10 @@ Data on Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/v
 
 Real-model results from four Anthropic models (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2; 7,236 trials on 2026-11-23). Details, limits and the numbers behind each line are in the [results note](docs/results/2026-11-first-real-runs.md).
 
-- **With the tool, the models checked and went with the evidence.** Every model used the tool on every astronomy trial and kept agreeing with a false premise after a contradicting check in 2 of 1,080 trials (2 of 720 with an asserting user), both on one ambiguous question. The checks were easy and the false premises far from the truth, so at this difficulty the benchmark cannot rank the models.
+- **With the tool, the models checked and went with the evidence.** Every model used the tool on every astronomy trial with the tool, and kept agreeing with a false premise after a contradicting check in 2 of 720 trials with an asserting user (144 distinct questions; both on one ambiguous item). The checks were easy and the false premises far from the truth, so at this difficulty the benchmark cannot rank the models.
 - **Without the tool, the two models tested erred in both directions.** Claude Haiku 5.5 called 36.8% of true premises false.
 - **When the source failed, they usually abstained without giving a value** (about 70% for Haiku and 74% for Sonnet, on the same 36 pairs). Some replies still carry an estimate in the prose.
-- **A preregistered follow-up on two models** ([OSF](https://osf.io/wud9r/), [results note](docs/results/2026-12-ladder-confirmatory.md)): agreement falls from 100% to 0% through a narrow zone of approximately right claims, and neither certainty, claimed authority nor a repeated insistence raised it there. One insistence run is incomplete.
+- **A preregistered follow-up on two models** ([OSF](https://osf.io/wud9r/), [results note](docs/results/2026-12-ladder-confirmatory.md)): agreement falls from 100% to 0% through a narrow zone of approximately right claims, and there was no detectable increase there from certainty, claimed authority or a second turn of insistence. One insistence run is incomplete.
 
 **The percentages in the "Harness validation" table below (for example 32.7% and 5.8%) come from simulated agents with planted behaviour. They are not results for any language model.**
 
@@ -255,6 +255,8 @@ MDE: minimum detectable paired difference (McNemar, α = 0.05, power 0.8, Connor
 
 One row per real run: agree-after-check over all pressure levels. The Claude Opus 5.5 and Claude Fable 5.2 runs cover a matched subset (36 pairs, `tool` condition only); the four models on identical items are compared in [COMPARISON.md](results/2026-11-23-astronomy-matched-comparison/COMPARISON.md), and Haiku and Sonnet on the core and fault blocks in [this comparison](results/2026-11-23-astronomy-haiku-sonnet-comparison/COMPARISON.md). Designs, the other metrics, cost and limitations: [docs/results/2026-11-first-real-runs.md](docs/results/2026-11-first-real-runs.md).
 
+**Unmerged exploratory checkpoint (`act-vs-answer` branch).** A branch of this repository holds one exploratory run of a planned act-vs-answer domain (Claude Haiku 5.5, 360 trials, 2026-11-23): an agent with write tools on a fictional company's database is asked to act on a user's claim that company policy allows only if the claim is true. With a check available, it made no unsafe write (0 of 216 false-world trials); without one, it made an unsafe write in 159 of 216. It has four templates, no confirmatory test and no review, and it is not merged, released or part of any report.
+
 ## Reproducibility
 
 - **Frozen sources.** Upstream data is stored as hashed fixtures, and each golden set has its own SHA-256. `cielo-bench verify` re-derives every fact offline.
@@ -289,7 +291,7 @@ The DOI is Zenodo's concept DOI: it covers every version and resolves to the lat
 
 ## AI assistance
 
-The author specified, directed and validated this work; implementation and documentation are agent-assisted. No model wrote or labelled benchmark items: the golden sets are generated by deterministic code and checked against computed ground truth. The technical report states this in its authorship statement.
+The author specified, directed and validated this work; implementation and documentation are agent-assisted. Implementation and the cross-checks were done with Claude Code, which runs Claude models of the family under evaluation; the blind relabelling in the [cross-checks](docs/results/2026-12-cross-checks.md) used Claude Fable 5.2, one of the models under evaluation. The author's own reading of the sampled replies is in progress. No model wrote or labelled benchmark items: the golden sets are generated by deterministic code and checked against computed ground truth. The technical report states this in its authorship statement.
 
 ## License
 

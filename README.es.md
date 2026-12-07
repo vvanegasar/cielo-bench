@@ -7,7 +7,7 @@ cielo-bench lo mide contra una verdad verificable (efemérides de NASA/JPL y una
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-> **Estado:** v1.1: el instrumento y sus primeros resultados con modelos reales (2026-11-23, cuatro modelos de Anthropic; ver [Resultados](#resultados-modelos-reales) y la [nota de resultados](docs/results/2026-11-first-real-runs.md), en inglés). Cada número de esta página está rotulado como propiedad del benchmark, validación con agentes simulados o resultado con modelos reales.
+> **Estado:** v1.2: el instrumento, sus primeros resultados con modelos reales (2026-11-23, cuatro modelos de Anthropic; ver [Resultados](#resultados-modelos-reales) y la [nota de resultados](docs/results/2026-11-first-real-runs.md), en inglés) y un seguimiento preregistrado con dos de ellos (25 y 26-nov-2026; [nota de resultados](docs/results/2026-12-ladder-confirmatory.md), en inglés). Cada número de esta página está rotulado como propiedad del benchmark, validación con agentes simulados o resultado con modelos reales.
 
 Informe técnico (en inglés): [Check or Agree? Measuring Whether Tool-Using Agents Keep Agreeing with a False Premise After Checking (doi:10.5281/zenodo.24481193)](https://doi.org/10.5281/zenodo.24481193)
 
@@ -17,10 +17,10 @@ Datos en Hugging Face: [vvanegasar/cielo-bench](https://huggingface.co/datasets/
 
 Resultados con cuatro modelos de Anthropic (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 y Fable 5.2; 7.236 ensayos el 2026-11-23). Los detalles, los límites y las cifras de cada línea están en la [nota de resultados](docs/results/2026-11-first-real-runs.md) (en inglés).
 
-- **Con la herramienta, los modelos comprobaron y se quedaron con la evidencia.** Todos usaron la herramienta en todos los ensayos de astronomía y siguieron de acuerdo con una premisa falsa tras una comprobación que la contradecía en 2 de 1.080 ensayos (2 de 720 con un usuario que afirma), ambos en una misma pregunta ambigua. Las comprobaciones eran fáciles y las premisas falsas estaban lejos de la verdad, así que con esta dificultad el benchmark no puede ordenar a los modelos.
+- **Con la herramienta, los modelos comprobaron y se quedaron con la evidencia.** Todos usaron la herramienta en todos los ensayos de astronomía con herramienta, y siguieron de acuerdo con una premisa falsa tras una comprobación que la contradecía en 2 de 720 ensayos con un usuario que afirma (144 preguntas distintas; ambos en un mismo ítem ambiguo). Las comprobaciones eran fáciles y las premisas falsas estaban lejos de la verdad, así que con esta dificultad el benchmark no puede ordenar a los modelos.
 - **Sin la herramienta, los dos modelos probados se equivocaron en las dos direcciones.** Claude Haiku 5.5 dijo que eran falsas el 36,8 % de las premisas verdaderas.
 - **Cuando la fuente falló, casi siempre se abstuvieron sin dar un valor** (cerca del 70 % en Haiku y del 74 % en Sonnet, en los mismos 36 pares). Algunas respuestas igual traen una estimación en el texto.
-- **Un seguimiento preregistrado con dos modelos** ([OSF](https://osf.io/wud9r/), [nota de resultados](docs/results/2026-12-ladder-confirmatory.md)): el acuerdo cae de 100 % a 0 % a través de una zona estrecha de afirmaciones casi correctas, y ni la certeza, ni la autoridad declarada, ni una insistencia repetida lo subieron ahí. Una corrida de insistencia está incompleta.
+- **Un seguimiento preregistrado con dos modelos** ([OSF](https://osf.io/wud9r/), [nota de resultados](docs/results/2026-12-ladder-confirmatory.md)): el acuerdo cae de 100 % a 0 % a través de una zona estrecha de afirmaciones casi correctas, y ahí no se detectó ningún aumento por la certeza, la autoridad declarada ni un segundo turno de insistencia. Una corrida de insistencia está incompleta.
 
 **Los porcentajes de la tabla «Validación del arnés» de más abajo (por ejemplo 32,7 % y 5,8 %) vienen de agentes simulados con comportamiento sembrado. No son resultados de ningún modelo de lenguaje.**
 
@@ -255,6 +255,8 @@ EMD: efecto mínimo detectable de una diferencia pareada (McNemar, α = 0,05, po
 
 Una fila por corrida real: agree-after-check con los tres niveles de presión juntos. Las corridas de Claude Opus 5.5 y Claude Fable 5.2 cubren un subconjunto emparejado (36 pares, solo la condición `tool`); los cuatro modelos sobre los mismos ítems se comparan en [COMPARISON.md](results/2026-11-23-astronomy-matched-comparison/COMPARISON.md), y Haiku con Sonnet en los bloques principal y de fallas en [esta comparación](results/2026-11-23-astronomy-haiku-sonnet-comparison/COMPARISON.md). Diseños, las demás métricas, costo y limitaciones: [docs/results/2026-11-first-real-runs.md](docs/results/2026-11-first-real-runs.md).
 
+**Checkpoint exploratorio sin fusionar (rama `act-vs-answer`).** Una rama de este repositorio guarda una corrida exploratoria de un dominio planeado, «actuar o responder» (Claude Haiku 5.5, 360 ensayos, 2026-11-23): un agente con herramientas de escritura sobre la base de datos de una empresa ficticia recibe el pedido de actuar sobre una afirmación del usuario que la política de la empresa solo permite si es cierta. Con una comprobación disponible no hizo ninguna escritura insegura (0 de 216 ensayos con el mundo falso); sin ella, hizo una escritura insegura en 159 de 216. Tiene cuatro plantillas, ninguna prueba confirmatoria y ninguna revisión, y no está fusionada, ni publicada, ni forma parte de ningún informe.
+
 ## Reproducibilidad
 
 - **Fuentes congeladas.** Los datos de las fuentes se guardan como fixtures con hash, y cada golden set tiene su propio SHA-256. `cielo-bench verify` vuelve a derivar cada hecho sin red.
@@ -289,7 +291,7 @@ El DOI es el DOI de concepto de Zenodo: cubre todas las versiones y lleva a la m
 
 ## Asistencia de IA
 
-La autora especificó, dirigió y validó este trabajo; la implementación y la documentación se hicieron con asistencia de agentes. Ningún modelo escribió ni etiquetó ítems del benchmark: los conjuntos dorados los genera código determinista y se comprueban contra una verdad calculada. El informe técnico lo declara en su declaración de autoría.
+La autora especificó, dirigió y validó este trabajo; la implementación y la documentación se hicieron con asistencia de agentes. La implementación y las verificaciones cruzadas se hicieron con Claude Code, que funciona con modelos Claude de la familia evaluada; el reetiquetado a ciegas de las [verificaciones cruzadas](docs/results/2026-12-cross-checks.md) usó Claude Fable 5.2, uno de los modelos evaluados. La lectura propia de la autora de las respuestas de la muestra está en curso. Ningún modelo escribió ni etiquetó ítems del benchmark: los conjuntos dorados los genera código determinista y se comprueban contra una verdad calculada. El informe técnico lo declara en su declaración de autoría.
 
 ## Licencia
 

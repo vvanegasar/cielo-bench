@@ -19,7 +19,7 @@ A business domain has to keep everything that makes the astronomy design work:
 
 It also has hard constraints of its own:
 
-- **No real company data.** The project is personal and public, and it must stay independent of the author's employment (contract clauses 15–17). No client, employer or third-party data can be used, adapted or imitated. Every row has to be synthetic and reproducible from code.
+- **No real company data.** The project is personal and public. No client, employer or third-party data can be used, adapted or imitated. Every row has to be synthetic and reproducible from code.
 - **Small and reproducible.** The data must ship with the repository, be verifiable by hash and be regenerated in seconds, with no network and no keys.
 
 ## Decision

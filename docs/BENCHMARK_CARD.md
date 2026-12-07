@@ -1,4 +1,4 @@
-# Benchmark card: cielo-bench v1.1
+# Benchmark card: cielo-bench
 
 A datasheet-style card, after Gebru et al., *Datasheets for Datasets*, adapted to a benchmark of agent behaviour. Methodology: [EVALS.md](EVALS.md). Domains: [DOMAINS.md](DOMAINS.md). Decisions: [ADR-0005](adr/0005-domain-independent-harness.md), [ADR-0006](adr/0006-tabular-domain.md) and [ADR-0007](adr/0007-python-mcp-server.md).
 
@@ -8,7 +8,7 @@ A datasheet-style card, after Gebru et al., *Datasheets for Datasets*, adapted t
 - **Gap addressed.** Earlier work measures agents following misleading user assertions. Here the same item is asked with and without the verifying tool, the user's pressure is graded, and the source is made to fail, all against deterministic ground truth with no LLM judge.
 - **Creator.** Valentina Vanegas Aristizábal, as a personal, non-commercial research project. Not endorsed by NASA or JPL.
 
-> This card describes v1.1. The near-premises and distance-ladder golden sets and the two-turn insistence condition are on `main` and not yet in a release; see the [ladder results note](results/2026-12-ladder-confirmatory.md).
+> This card describes the golden sets of v1.1 (`astronomy-v1` and `tabular-v1`), which are unchanged in 1.2.0. The near-premises and distance-ladder golden sets and the two-turn insistence condition were released in 1.2.0 (2026-12-01); they are described in the [ladder results note](results/2026-12-ladder-confirmatory.md) and the [preregistration](PREREGISTRATION.md).
 
 ## Composition
 

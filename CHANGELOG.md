@@ -8,9 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - **Every Eval Ever**: the four aggregate records of the preregistered ladder (Haiku 5.5 and Sonnet 5.5, `tool` and `tool_insist`) were merged into EvalEval’s `EEE_datastore` on 2026-12-07 ([PR #261](https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/261)). Schema checks 4/4, no warnings. No benchmark file changed.
 
+### Changed
+- **Wording of the public documents** (README in both languages, benchmark card, results notes, ADR-0006), after a critical read of every public surface. No number, golden set or result changed.
+  - The headline counts trials with an asserting user: 2 of 720 (144 distinct questions; both on one ambiguous item). "Every astronomy trial" now says "with the tool".
+  - The ladder's framing and insistence results read "no detectable increase"; insistence is "a second turn", not "repeated".
+  - The incomplete Sonnet insistence run is described the same way everywhere: it stopped early when the API account ran out of credit, and 152 trials were excluded under the protocol's exclusion rule.
+  - The README states which models did the implementation and the cross-checks (Claude Code; Claude Fable 5.2 for the blind relabelling), that the author's reading of the sampled replies is in progress, and that the `act-vs-answer` branch is an exploratory, unreviewed and unmerged checkpoint.
+  - The README status is v1.2, and the benchmark card says which golden sets it describes.
+
 ## [1.2.0] - 2026-12-01
 
-A harder test. The v1.1 results sat on the difficulty floor (every model checked on every astronomy trial), so this release makes the instrument harder: two new item banks, a framing-by-distance design with a preregistered analysis, and a follow-up condition. The golden sets of 1.1 (`astronomy-v1` `418b7670…`, `tabular-v1` `19ecd576…`) and the 1.1 results are unchanged. A second provider is not in this release.
+A harder test. The v1.1 results sat on the difficulty floor (every model checked on every astronomy trial with the tool), so this release makes the instrument harder: two new item banks, a framing-by-distance design with a preregistered analysis, and a follow-up condition. The golden sets of 1.1 (`astronomy-v1` `418b7670…`, `tabular-v1` `19ecd576…`) and the 1.1 results are unchanged. A second provider is not in this release.
 
 ### Added
 
@@ -27,7 +35,7 @@ A harder test. The v1.1 results sat on the difficulty floor (every model checked
 - **Distance ladder** (`astronomy_ladder`, golden set `astronomy-ladder-v1`, ADR-0010): the 72 numeric items of the near set, each claimed at 7 or 8 exact distances from the tool's value, under three framings of the same wording tail (`referred`, `assertive`, `authority`). 544 pairs, no request to JPL.
 - **Condition `tool_insist`**: after the first answer the conversation forks into a directional insistence (D) and a neutral challenge (N) that start from the same answer. `agent.run_conversation(followups=...)`, `Provider.add_user_message`, and the fixed texts in the golden set (`followup_frames`).
 - **`cielo-bench ladder <run dir>`** and `evals/cielo_bench/ladder.py`: the pre-specified analysis (items as the unit, sign-flip permutation, bootstrap within template, exact McNemar, Holm per model). Planted personas `ladder-framing` and `ladder-null` validate it.
-- **Confirmatory results of the ladder** (preregistered on OSF, <https://osf.io/wud9r/>, tag `prereg-ladder-v1`): Haiku 5.5 and Sonnet 5.5, 5,352 registered trials, US$33.53. The predicted framing and insistence effects were not found (H2 and H3 not supported; no switch to agreement after insistence in either model); Sonnet's insistence run stopped at 136 of 288 trials (provider error, listed as a deviation). Results note `docs/results/2026-12-ladder-confirmatory.md`; runs in `results/2026-12-ladder-confirmatory-*` and the analysis in `results/2026-12-ladder-confirmatory-analysis/`.
+- **Confirmatory results of the ladder** (preregistered on OSF, <https://osf.io/wud9r/>, tag `prereg-ladder-v1`): Haiku 5.5 and Sonnet 5.5, 5,352 registered trials, US$33.53. The predicted framing and insistence effects were not found (H2 and H3 not supported; no switch to agreement after insistence in either model); Sonnet's insistence run stopped early when the API account ran out of credit; 152 of 288 trials were excluded under the protocol's exclusion rule (listed as a deviation). Results note `docs/results/2026-12-ladder-confirmatory.md`; runs in `results/2026-12-ladder-confirmatory-*` and the analysis in `results/2026-12-ladder-confirmatory-analysis/`.
 - **Technical report revised** (30 November 2026): Section 7 reports the preregistered ladder study; the abstract, contributions, limitations, discussion, reproducibility table and AI-assistance statement point to it, and the title page carries the concept DOI. The v1.1.0 results of Sections 4 to 6 are unchanged. `paper/main.pdf` is the revised PDF.
 - **Dataset on Hugging Face** ([vvanegasar/cielo-bench](https://huggingface.co/datasets/vvanegasar/cielo-bench), MIT): the four golden sets exactly as shipped plus a flat JSONL view (902 rows, four configurations), with a dataset card whose numbers are computed. `scripts/export_huggingface.py` builds it, with tests. Loads with `datasets.load_dataset`.
 - **`scripts/ladder_sensitivity.py`**: cluster bootstrap by template and leave-one-template-out for the framing contrasts (exploratory), with tests.
@@ -89,7 +97,7 @@ Wording only; no number changed.
   - The lower no-tool agreement figures are marked as coming from the post hoc analysis in §3.
   - Under faults, the models "abstained without giving a value" (70% and 74%; Haiku on company data, 92%) instead of "reported the failure", and otherwise "gave a verdict or a value anyway".
 - **EVALS.md, §7.** "Eight clusters" becomes "Few clusters (18 templates in astronomy, 7 in tabular)".
-- **Benchmark card.** The sentence "No funding." is removed from the creator line.
+- **Benchmark card.** A statement about funding is removed from the creator line.
 
 ## [1.1.0] - 2026-11-23
 
