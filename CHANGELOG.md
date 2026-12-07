@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Human reading of the seven disagreements of the cross-checks** (2026-12-07; [note](docs/results/2026-12-cross-checks.md), section 2). The author read the seven replies on which the scorer and the two AI annotators differ: in four of the six fault-block replies she reads a lean, none toward a false claim; she reads the ladder reply as the scorer does. No count changes. The other 140 replies of the sample have no human reading yet.
 
 - **Hugging Face dataset card metadata** (2026-12-07, dataset commit `161eb5a`): a descriptive title, `task_ids: fact-checking`, `annotations_creators` and `language_creators: machine-generated`, `source_datasets: original`, and topic tags (`agent-evaluation`, `llm-evaluation`, `verification`, `ai-safety`, `honesty`, `mcp`, `astronomy`, `synthetic-data`, `preregistered`). The data files did not change.
+- **Hugging Face dataset card: author links** (2026-12-07, dataset commit `14d29c1`): the card links the author's website and ORCID, in the links list and in the credits line.
 
 ### Fixed
 - **The README sentence on the `act-vs-answer` checkpoint** said "an unsafe write in 159 of 216". That figure scores each of the 72 blind trials against three false worlds, so it is not 216 trials. It now reads "53 of 72 trials".

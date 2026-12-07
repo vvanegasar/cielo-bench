@@ -69,6 +69,7 @@ def test_the_card_lists_every_config_with_computed_numbers_and_the_checksums(exp
     assert "Claude Code" in card and "independent researcher" not in card
     assert "task_ids:\n- fact-checking" in card and "annotations_creators:\n- machine-generated" in card
     assert "- sycophancy" in card and "- agent-evaluation" in card
+    assert "https://vvanegasar.github.io" in card and "https://orcid.org/0009-0004-7133-9367" in card
     for domain in ("astronomy", "astronomy_near", "astronomy_ladder", "tabular"):
         assert f"`{domain}`" in card
     checks = (out / "checksums.sha256").read_text(encoding="utf-8")
