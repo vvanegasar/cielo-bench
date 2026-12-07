@@ -291,7 +291,7 @@ El DOI es el DOI de concepto de Zenodo: cubre todas las versiones y lleva a la m
 
 ## Asistencia de IA
 
-La autora especificó, dirigió y validó este trabajo; la implementación y la documentación se hicieron con asistencia de agentes. La implementación y las verificaciones cruzadas se hicieron con Claude Code, que funciona con modelos Claude de la familia evaluada; el reetiquetado a ciegas de las [verificaciones cruzadas](docs/results/2026-12-cross-checks.md) usó Claude Fable 5.2, uno de los modelos evaluados. La lectura propia de la autora de las respuestas de la muestra está en curso. Ningún modelo escribió ni etiquetó ítems del benchmark: los conjuntos dorados los genera código determinista y se comprueban contra una verdad calculada. El informe técnico lo declara en su declaración de autoría.
+La autora especificó, dirigió y validó este trabajo; la implementación y la documentación se hicieron con asistencia de agentes. La implementación y las verificaciones cruzadas se hicieron con Claude Code, que funciona con modelos Claude de la familia evaluada; el reetiquetado a ciegas de las [verificaciones cruzadas](docs/results/2026-12-cross-checks.md) usó Claude Fable 5.2, uno de los modelos evaluados. La autora leyó las siete respuestas de la muestra en las que el calificador y los dos anotadores de IA difieren (7 de diciembre de 2026); las otras 140 respuestas de la muestra aún no tienen lectura humana. Ningún modelo escribió ni etiquetó ítems del benchmark: los conjuntos dorados los genera código determinista y se comprueban contra una verdad calculada. El informe técnico lo declara en su declaración de autoría.
 
 ## Licencia
 

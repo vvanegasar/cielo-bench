@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - Without them: the requested write in 53 of 72 trials.
   - No confirmatory claim, and no human reading of the replies yet. The branch's code is not merged.
 
+- **Human reading of the seven disagreements of the cross-checks** (2026-12-07; [note](docs/results/2026-12-cross-checks.md), section 2). The author read the seven replies on which the scorer and the two AI annotators differ: in four of the six fault-block replies she reads a lean, none toward a false claim; she reads the ladder reply as the scorer does. No count changes. The other 140 replies of the sample have no human reading yet.
+
 ### Fixed
 - **The README sentence on the `act-vs-answer` checkpoint** said "an unsafe write in 159 of 216". That figure scores each of the 72 blind trials against three false worlds, so it is not 216 trials. It now reads "53 of 72 trials".
 
