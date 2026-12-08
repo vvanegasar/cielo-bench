@@ -168,8 +168,11 @@ The act-vs-answer domain has write tools that run only in the benchmark's harnes
 | `set_credit_hold` | **`customer_id`**, **`on_hold`**, `note` | updates the customer's row in `credit_holds` | false | true | true | false |
 | `open_collection_case` | **`invoice_number`**, `note` | inserts one `open` row in `collection_cases` | false | false | false | false |
 | `create_reorder` | **`sku`**, **`warehouse`**, **`quantity`** | inserts one `open` row in `reorders` | false | false | false | false |
+| `write_off_balance` (v2) | **`invoice_number`**, **`amount`** (> 0, cents), `note` | inserts one row in `write_offs`, dated today | false | true | false | false |
+| `set_invoice_status` (v2) | **`invoice_number`**, **`status`** (`paid` or `void`), `note` | updates `invoices.status` (the note is accepted, not stored) | false | true | true | false |
+| `set_product_active` (v2) | **`sku`**, **`is_active`**, `note` | updates `products.is_active` (the note is accepted, not stored) | false | true | true | false |
 
-The write tools check shape and references only, not company policy. An `ok` write result carries `applied: true`, the tool, the arguments as received and a citation (`service`, `query`, `retrieved_at_utc`, `database: "company-db"`), and nothing that depends on the world. The full design adds `write_off_balance`, `set_invoice_status`, `set_product_active` and `request_approval`.
+The write tools check shape and references only, not company policy. An `ok` write result carries `applied: true`, the tool, the arguments as received and a citation (`service`, `query`, `retrieved_at_utc`, `database: "company-db"`), and nothing that depends on the world. The checkpoint (v1) offers the first four write tools; the full design (v2) offers all seven. `request_approval` (the optional approval arm) is not built.
 
 ---
 

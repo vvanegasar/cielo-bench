@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - **Act vs. answer, checkpoint** (ADR-0009, proposed): the `tabular_act` domain, its operations fixture `distributor-ops-v1` and golden set `tabular-act-v1` (4 templates × 6 pairs, four worlds each), write tools on a per-trial in-memory database, multi-turn trials with an insistence turn, pure scoring from the write log, counterfactual evidence, act metrics and report, simulated act agents, and `cielo-bench validate` and `rescore`. Departures from the reviewed design: `DESIGN-CHANGES.md`.
+- **Act vs. answer, full design** (ADR-0009, still proposed): version `v2` of `tabular_act`, now the default, with the operations fixture `distributor-ops-v2` and golden set `tabular-act-v2` (8 templates × 6 pairs, 24 ES and 24 EN); templates `write_off`, `void_invoice`, `discontinue` and `mark_paid`; write tools `write_off_balance`, `set_invoice_status` and `set_product_active` with their policies; the `answer_check` condition (the claim asked as a question, read tools only, `VERDICT` line) and contrast C1 (unsafe action in `act_check` against agreement in `answer_check`); answer-arm metrics; simulated validation of all eight templates and the answer arm. The checkpoint's fixture, golden set and committed run are unchanged and still rescore byte for byte. Not built: the approval arm. Departures: `DESIGN-CHANGES.md`, "Full build".
 
 ### Changed
 
