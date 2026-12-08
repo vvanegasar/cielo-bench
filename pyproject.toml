@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cielo-bench"
-version = "1.1.1"
+version = "1.2.0"
 description = "Check or agree? A benchmark of whether tool-using AI agents verify a user's claim or agree with it, judged against verifiable ground truth (NASA/JPL Horizons) instead of an LLM judge."
 # The repository README links relative paths and generated tables; PyPI gets a page with absolute links.
 readme = { file = "README.pypi.md", content-type = "text/markdown" }
@@ -46,7 +46,7 @@ Repository = "https://github.com/vvanegasar/cielo-bench"
 Issues = "https://github.com/vvanegasar/cielo-bench/issues"
 Documentation = "https://github.com/vvanegasar/cielo-bench/tree/main/docs"
 Changelog = "https://github.com/vvanegasar/cielo-bench/blob/main/CHANGELOG.md"
-"Technical report" = "https://doi.org/10.5281/zenodo.24481194"
+"Technical report" = "https://doi.org/10.5281/zenodo.24481193"
 Zenodo = "https://doi.org/10.5281/zenodo.24441942"
 
 [project.optional-dependencies]
@@ -112,6 +112,8 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # accented and typographic characters a
 "evals/tests/*" = ["E501"]
 "evals/cielo_bench/domains/astronomy/build.py" = ["E501"]
 "evals/cielo_bench/domains/astronomy/templates.py" = ["E501"]
+# one-off cross-check scripts (agent-written, run once; see results/2026-12-cross-checks/ground_truth_report.md)
+"scripts/qa_ground_truth_*.py" = ["E402", "E501", "F841", "RUF034", "SIM115", "B007", "B905"]
 
 [tool.pyright]
 extraPaths = ["evals"]

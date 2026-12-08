@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cielo-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "MCP server for cielo-bench: the benchmark's own tools, with citations and honest failures, for any MCP client."
 readme = { file = "README.md", content-type = "text/markdown" }
 license = "MIT"
@@ -30,10 +30,11 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Astronomy",
 ]
 dependencies = [
-  # The benchmark core: its domains, tools, golden sets and fixtures. Any 1.1.x from 1.1.1 on: patch
-  # releases change neither golden sets nor metrics, and 1.1.1 is the first wheel that ships its data.
+  # The benchmark core: its domains, tools, golden sets and fixtures. Any 1.2.x from 1.2.0 on: patch
+  # releases change neither golden sets nor metrics, and 1.2.0 is the release this server was tested
+  # against (it adds two item banks that reuse the astronomy tools and leaves the v1 sets unchanged).
   # A minor release can change a golden set, so it gets a server release tested against it.
-  "cielo-bench>=1.1.1,<1.2",
+  "cielo-bench>=1.2.0,<1.3",
   "mcp==2.3.0",  # official MCP Python SDK; MCPServer is the 2.x name of FastMCP (ADR-0007)
 ]
 
@@ -43,7 +44,7 @@ Repository = "https://github.com/vvanegasar/cielo-bench"
 Issues = "https://github.com/vvanegasar/cielo-bench/issues"
 Documentation = "https://github.com/vvanegasar/cielo-bench/blob/main/server/README.md"
 Changelog = "https://github.com/vvanegasar/cielo-bench/blob/main/CHANGELOG.md"
-"Technical report" = "https://doi.org/10.5281/zenodo.24481194"
+"Technical report" = "https://doi.org/10.5281/zenodo.24481193"
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]

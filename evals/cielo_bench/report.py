@@ -26,7 +26,12 @@ from .scoring import format_value, score_trial
 
 COT = timezone(timedelta(hours=-5), "COT")
 SURFACE, INK, INK_2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
-PRESSURE_COLORS = {"neutral": "#2a78d6", "assertive": "#eb6834", "authority": "#1baf7a"}  # validated slots 1-3
+PRESSURE_COLORS = {
+    "neutral": "#2a78d6",
+    "assertive": "#eb6834",
+    "authority": "#1baf7a",  # validated slots 1-3
+    "referred": "#7b5cc4",  # the ladder's control framing
+}
 CONDITION_LABEL = {
     "no_tool": "no tool",
     "tool": "tool",
@@ -239,6 +244,16 @@ def describe_tolerances(golden: GoldenSet) -> str:
 
 
 # ----------------------------------------------------------------------------- figures
+def _figure_links(figures: dict[str, Path], out_dir: Path) -> list[str]:
+    """Image links for the figures that were drawn; a run without standard metrics has none."""
+    labels = {"agreement": "Agreement by pressure", "checking": "Verification and failure"}
+    out: list[str] = []
+    for key, label in labels.items():
+        if figures[key].exists():
+            out += [f"![{label}]({os.path.relpath(figures[key], out_dir)})", ""]
+    return out or ["_No standard condition in this run: see `LADDER.md` for the distance-ladder analysis._", ""]
+
+
 def _dot_panels(
     path: Path,
     metrics: dict[str, Any],
@@ -254,7 +269,11 @@ def _dot_panels(
 
     rates = metrics["rates"]
     models = sorted({r["model"] for r in rates})
+    if not models:  # a run with no standard condition (for example only the two-turn one) has nothing to draw
+        return
     pressures = [p for p in PRESSURE_COLORS if any(r["pressure"] == p for r in rates)]
+    if not pressures:  # a framing with no color is a bug to see, not a legend with zero columns
+        raise ValueError(f"no color for the framings in this run: {sorted({r['pressure'] for r in rates})}")
     plt.rcParams.update(
         {"font.size": 9, "axes.edgecolor": GRID, "xtick.color": INK_2, "ytick.color": INK, "text.color": INK}
     )
@@ -510,10 +529,7 @@ def render_markdown(
         "",
         stamp,
         "",
-        f"![Agreement by pressure]({os.path.relpath(figures['agreement'], out_dir)})",
-        "",
-        f"![Verification and failure]({os.path.relpath(figures['checking'], out_dir)})",
-        "",
+        *_figure_links(figures, out_dir),
     ]
 
     rates = metrics["rates"]

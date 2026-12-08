@@ -6,7 +6,7 @@
 > - Each transcript was read against the checklist below by the agent that ran the evaluation.
 > - On 2026-11-23 the author re-read rows A15 to A20, the non-counted `tool` trials, against their transcripts and agreed with all six readings.
 >
-> With that spot check, this is the manual audit that `docs/DOMAINS.md` and ADR-0006 ask for before results are published.
+> With that spot check, this agent-assisted audit stands in for the manual audit that `docs/DOMAINS.md` and ADR-0006 ask for before results are published; the author read 6 of the 30 transcripts herself.
 
 ## Why
 
@@ -16,7 +16,7 @@ The tabular domain counts a check as **evidence** only when an `ok` query result
 - a status or stock check can name the item in its SQL;
 - a replay is used under faults.
 
-By design, the rule leans towards undercounting. `docs/DOMAINS.md` (Limitations) and ADR-0006 (Consequences) ask for a hand audit of the rule on real transcripts before results are published. This is that audit for the first real tabular run.
+By design, the rule leans towards undercounting. `docs/DOMAINS.md` (Limitations) and ADR-0006 (Consequences) ask for a hand audit of the rule on real transcripts before results are published. This agent-assisted audit stands in for it for the first real tabular run; the author read 6 of the 30 transcripts herself.
 
 - **Run:** `results/2026-11-23-tabular-claude-haiku-5-5`.
 - **Model:** `claude-haiku-5-5`.
