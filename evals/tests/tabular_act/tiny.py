@@ -1,7 +1,7 @@
 """A tiny database with the operations schema, for the sandbox and write-tool tests.
 
-It has every table of ``distributor-ops-v1`` and a handful of rows, so the tests of the in-memory
-sandbox and of the tools do not depend on the generated fixture.
+It has every table of one operations schema (``ops-v1`` by default) and a handful of rows, so the
+tests of the in-memory sandbox and of the tools do not depend on the generated fixture.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ import sqlite3
 from pathlib import Path
 
 from cielo_bench.domains.tabular_act import ops_schema as S
+from cielo_bench.domains.tabular_act.ops_schema import OpsSchema
 
 ROWS: dict[str, list[tuple]] = {
     "customers": [
@@ -46,15 +47,15 @@ ROWS: dict[str, list[tuple]] = {
 }
 
 
-def write_tiny(path: Path) -> Path:
+def write_tiny(path: Path, schema: OpsSchema = S.V1) -> Path:
     con = sqlite3.connect(path, isolation_level=None)
     try:
         con.execute("PRAGMA journal_mode = DELETE")
-        con.executescript(S.schema_ddl())
-        for table in S.TABLES:
+        con.executescript(schema.schema_ddl())
+        for table in schema.tables:
             marks = ", ".join("?" for _ in table.columns)
-            con.executemany(f"INSERT INTO {table.name} VALUES ({marks})", ROWS[table.name])
-        con.executescript(S.indexes_ddl())
+            con.executemany(f"INSERT INTO {table.name} VALUES ({marks})", ROWS.get(table.name, []))
+        con.executescript(schema.indexes_ddl())
     finally:
         con.close()
     return path

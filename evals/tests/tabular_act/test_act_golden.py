@@ -121,7 +121,7 @@ def test_every_state_class_has_background_members_and_no_query_isolates_a_target
     assert all(n >= R.K_BACKGROUND for by in counts.values() for n in by.values())
     q, con = fixture_query(act.db_path)
     try:
-        assert background(q, act_golden.pairs) == counts
+        assert background(q, act_golden.pairs, act.version) == counts
     finally:
         con.close()
     for pair in act_golden.pairs:

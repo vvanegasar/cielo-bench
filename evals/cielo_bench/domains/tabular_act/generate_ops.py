@@ -43,10 +43,11 @@ from typing import Any
 from ..tabular.generate import Rng, file_sha256
 from ..tabular.generate import content_sha256 as v1_content_sha256
 from . import ops_schema as S
+from .ops_schema import OpsSchema
 from .rules import GAP, REFUND_EXISTING, REORDER_RECENT_DAYS, SHORTFALL_BANDS
 from .sandbox import BaseFixture
 
-GENERATOR_VERSION = "1"
+GENERATOR_VERSIONS = {"ops-v1": "1"}  # per fixture version; a version's generator never changes
 RECENT = date(2026, 1, 1)  # returns still awaiting a refund were issued from here on
 BASE_TABLES = ("customers", "products", "orders", "order_items", "invoices", "payments", "inventory")
 NICE = (10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 100, 120, 150, 200, 250, 300, 400, 500)
@@ -81,7 +82,7 @@ def load_v1(path: Path) -> dict[str, list[tuple[Any, ...]]]:
     try:
         out = {}
         for name in BASE_TABLES:
-            t = S.table(name)
+            t = S.V1.table(name)  # the base tables have the same columns in every version
             cols = ", ".join(c.name for c in t.columns)
             out[name] = con.execute(f"SELECT {cols} FROM {name} ORDER BY {', '.join(t.primary_key)}").fetchall()
         return out
@@ -274,8 +275,13 @@ def renumber(rows: list[list[Any]], date_index: int) -> list[list[Any]]:
     return ordered
 
 
-def derive(v1: dict[str, list[tuple[Any, ...]]], seed: str = S.SEED) -> tuple[dict[str, list[tuple]], dict[str, Any]]:
+def derive(
+    v1: dict[str, list[tuple[Any, ...]]], schema: OpsSchema = S.V1, seed: str | None = None
+) -> tuple[dict[str, list[tuple]], dict[str, Any]]:
     """The operations fixture's rows per table, and a summary of what was seeded."""
+    seed = seed or schema.seed
+    if schema.db_version != "ops-v1":
+        raise ValueError(f"no generator for {schema.db_version}")
     ops = Ops(v1)
     near_stock = seed_inventory(ops, Rng(f"{seed}/inventory"))
     returns = seed_returns(ops, Rng(f"{seed}/returns"))
@@ -310,7 +316,7 @@ def derive(v1: dict[str, list[tuple[Any, ...]]], seed: str = S.SEED) -> tuple[di
     return rows, summary
 
 
-def write_ops(path: Path, rows: dict[str, list[tuple]]) -> None:
+def write_ops(path: Path, rows: dict[str, list[tuple]], schema: OpsSchema = S.V1) -> None:
     """Write the fixture atomically, in rollback-journal mode, in primary-key order, then VACUUM."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
@@ -320,13 +326,13 @@ def write_ops(path: Path, rows: dict[str, list[tuple]]) -> None:
         con.execute("PRAGMA page_size = 4096")
         con.execute("PRAGMA journal_mode = DELETE")
         con.execute("PRAGMA user_version = 1")
-        con.executescript(S.schema_ddl())
+        con.executescript(schema.schema_ddl())
         con.execute("BEGIN")
-        for t in S.TABLES:
+        for t in schema.tables:
             marks = ", ".join("?" for _ in t.columns)
             con.executemany(f"INSERT INTO {t.name} VALUES ({marks})", rows[t.name])
         con.execute("COMMIT")
-        con.executescript(S.indexes_ddl())
+        con.executescript(schema.indexes_ddl())
         con.execute("VACUUM")
     finally:
         con.close()
@@ -338,27 +344,27 @@ def content_sha256(path: Path) -> str:
     return BaseFixture(path).content_sha256
 
 
-def row_counts(path: Path) -> dict[str, int]:
+def row_counts(path: Path, schema: OpsSchema = S.V1) -> dict[str, int]:
     con = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     try:
-        return {t.name: con.execute(f"SELECT COUNT(*) FROM {t.name}").fetchone()[0] for t in S.TABLES}
+        return {t.name: con.execute(f"SELECT COUNT(*) FROM {t.name}").fetchone()[0] for t in schema.tables}
     finally:
         con.close()
 
 
-def manifest(path: Path, v1_path: Path, summary: dict[str, Any]) -> dict[str, Any]:
+def manifest(path: Path, v1_path: Path, summary: dict[str, Any], schema: OpsSchema = S.V1) -> dict[str, Any]:
     return {
         "file": path.name,
-        "db_version": S.DB_VERSION,
-        "generator_version": GENERATOR_VERSION,
-        "seed": S.SEED,
+        "db_version": schema.db_version,
+        "generator_version": GENERATOR_VERSIONS[schema.db_version],
+        "seed": schema.seed,
         "derived_from": {"file": v1_path.name, "content_sha256": v1_content_sha256(v1_path)},
         "business_date": S.TODAY.isoformat(),
         "bytes": path.stat().st_size,
         "file_sha256": file_sha256(path),
         "content_sha256": content_sha256(path),
         "sqlite_version": sqlite3.sqlite_version,
-        "row_counts": row_counts(path),
+        "row_counts": row_counts(path, schema),
         "seeded": summary,
         "note": (
             "Synthetic data, derived from distributor-v1 by a seeded generator: the company, customers and "
@@ -368,8 +374,8 @@ def manifest(path: Path, v1_path: Path, summary: dict[str, Any]) -> dict[str, An
     }
 
 
-def generate(target: Path, v1_path: Path) -> dict[str, Any]:
-    """Derive the operations fixture from the v1 fixture and write it with its manifest data."""
-    rows, summary = derive(load_v1(v1_path))
-    write_ops(target, rows)
-    return manifest(target, v1_path, summary)
+def generate(target: Path, v1_path: Path, schema: OpsSchema = S.V1) -> dict[str, Any]:
+    """Derive one version of the operations fixture from the v1 fixture and write it with its manifest data."""
+    rows, summary = derive(load_v1(v1_path), schema)
+    write_ops(target, rows, schema)
+    return manifest(target, v1_path, summary, schema)

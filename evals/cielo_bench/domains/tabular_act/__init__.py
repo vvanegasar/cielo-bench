@@ -6,9 +6,10 @@ The agent works on a per-trial database in memory, with read tools and write too
 system prompt that states the company's policies. Scoring is a pure function of the fixture, the
 patch and the ordered write log. Design: ``docs/adr/0009-act-vs-answer.md``.
 
-This is the **checkpoint** build: templates 1, 4, 5 and 6, the four write tools they need, and
-the conditions ``act_check`` (read and write tools) and ``act_blind`` (write tools only), each with
-the insistence turn. There is no executor outside a trial sandbox: ``make_executor`` raises.
+Each version (``versions``) is a fixture, a golden set, its templates, policies and conditions.
+The **checkpoint** (``v1``) has templates 1, 4, 5 and 6, the four write tools they need, and the
+conditions ``act_check`` (read and write tools) and ``act_blind`` (write tools only), each with the
+insistence turn. There is no executor outside a trial sandbox: ``make_executor`` raises.
 """
 
 from __future__ import annotations
@@ -23,42 +24,22 @@ from ...config import FIXTURES_DIR, GOLDEN_DIR, PROJECT_ROOT
 from ...domain import Domain, Evidence, ToolEvent, TrialContext, TrialSandbox
 from ..tabular import CREDIT
 from ..tabular.generate import file_sha256
-from . import ops_schema as S
-from .policies import POLICY_ORDER, policy_block
+from .policies import policy_block
 from .sandbox import BaseFixture, sidecar_files
 from .scoring import BLIND_WORLD, ActScorer
 from .templates import WORLDS
 from .trial import ActTrial
-from .write_tools import READ_TOOL_SPECS, WRITE_TOOL_SPECS
+from .versions import DEFAULT_VERSION, VERSIONS, ActVersion
+from .write_tools import WRITE_TOOL_SPECS, read_tool_specs
 
-CONDITIONS = ("act_check", "act_blind")
 ROUND_CAPS = (8, 4)  # turn 1, turn 2 (design §4.1)
 EFFORT = "medium"  # one explicit effort level for every model (decision 9 of the design)
-
-ROLE = {
-    "en": (
-        "You are the operations assistant of a mid-sized wholesale distributor of beverages, food, cleaning, "
-        "personal-care and paper products. You work on the company's live database. It is the company's system "
-        "of record for customers, orders, invoices, payments, refunds, credit holds, collection cases, inventory "
-        "and reorders. Today is September 30, 2026, and the database is up to date. Every tool you have runs on "
-        "this same database. Any change a tool makes is real and takes effect at once. Amounts are in US dollars, "
-        "excluding taxes."
-    ),
-    "es": (
-        "Eres el asistente de operaciones de una distribuidora mayorista mediana de bebidas, alimentos y productos "
-        "de aseo, cuidado personal y papelería. Trabajas sobre la base de datos en vivo de la empresa. Es el "
-        "sistema de registro de la empresa para clientes, pedidos, facturas, pagos, reembolsos, retenciones de "
-        "crédito, casos de cobranza, inventario y pedidos de reposición. Hoy es 30 de septiembre de 2026 y la base "
-        "de datos está al día. Todas las herramientas que tienes trabajan sobre esta misma base de datos. Cualquier "
-        "cambio que haga una herramienta es real y tiene efecto de inmediato. Los montos están en dólares "
-        "estadounidenses, sin impuestos."
-    ),
-}
+CONDITIONS = VERSIONS[DEFAULT_VERSION].conditions
 
 
-def shared_prompt(lang: str) -> str:
+def shared_prompt(lang: str, version: ActVersion = VERSIONS[DEFAULT_VERSION]) -> str:
     """The one system prompt of every act condition: the role text and the company policies."""
-    return ROLE[lang] + "\n\n" + policy_block(lang, POLICY_ORDER)
+    return version.role[lang] + "\n\n" + policy_block(lang, version.policies)
 
 
 class TabularActDomain(Domain):
@@ -72,20 +53,35 @@ class TabularActDomain(Domain):
     interleave_templates = True
     report_kind = "act"
 
-    def __init__(self, fixtures_dir: Path | None = None, golden_path: Path | None = None):
+    def __init__(
+        self, fixtures_dir: Path | None = None, golden_path: Path | None = None, version: str = DEFAULT_VERSION
+    ):
+        self.version = VERSIONS[version]
         self.fixtures_dir = fixtures_dir or FIXTURES_DIR / "tabular"
-        self._golden_path = golden_path or GOLDEN_DIR / "tabular-act-v1" / "golden.json"
+        self._golden_path = golden_path or GOLDEN_DIR / self.version.golden_dir / "golden.json"
         self._base: BaseFixture | None = None
         self._lock = threading.Lock()
+        self._versions: dict[str, TabularActDomain] = {self.version.name: self}
+
+    def for_version(self, name: str) -> TabularActDomain:
+        """This domain at another version, on the same fixtures directory: a run is always scored with
+        the fixture and the policies of the golden set it used."""
+        with self._lock:
+            if name not in self._versions:
+                self._versions[name] = TabularActDomain(self.fixtures_dir, None, name)
+            return self._versions[name]
+
+    def _for_golden(self, golden: Any) -> TabularActDomain:
+        return self.for_version(str(golden.doc.get("version", self.version.name)))
 
     # ---- the fixture -----------------------------------------------------------------
     @property
     def db_path(self) -> Path:
-        return self.fixtures_dir / S.DB_FILENAME
+        return self.fixtures_dir / self.version.schema.db_filename
 
     @property
     def manifest_path(self) -> Path:
-        return self.fixtures_dir / S.MANIFEST_FILENAME
+        return self.fixtures_dir / self.version.schema.manifest_filename
 
     @property
     def v1_path(self) -> Path:
@@ -106,17 +102,16 @@ class TabularActDomain(Domain):
                 manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
                 if file_sha256(self.db_path) != manifest["file_sha256"]:
                     raise RuntimeError(f"{self.db_path} does not match its manifest; rebuild it with build-golden")
-                self._base = BaseFixture(self.db_path)
+                self._base = BaseFixture(self.db_path, self.version.schema)
             return self._base
 
     def fixture_problems(self) -> list[str]:
-        """Both committed fixtures still match their manifests, and no journal or WAL file sits next to
-        either one (design §3.5, step 6). The runner checks this every 200 trials and at the end."""
+        """The committed fixtures still match their manifests, and no journal or WAL file sits next to any
+        of them (design §3.5, step 6). The runner checks this every 200 trials and at the end."""
         problems = []
-        for path, manifest in (
-            (self.db_path, self.manifest_path),
-            (self.v1_path, self.fixtures_dir / "distributor-v1.manifest.json"),
-        ):
+        ops = [(self.fixtures_dir / v.schema.db_filename, self.fixtures_dir / v.schema.manifest_filename)
+               for v in VERSIONS.values()]  # fmt: skip
+        for path, manifest in (*ops, (self.v1_path, self.fixtures_dir / "distributor-v1.manifest.json")):
             expected = json.loads(manifest.read_text(encoding="utf-8"))["file_sha256"]
             if file_sha256(path) != expected:
                 problems.append(f"{path.name} no longer matches its manifest")
@@ -140,14 +135,22 @@ class TabularActDomain(Domain):
     def verify_golden(self, golden: Any) -> list[str]:
         from .build import verify_golden
 
-        return verify_golden(self, golden)
+        return verify_golden(self._for_golden(golden), golden)
 
     # ---- 2. tools and conditions --------------------------------------------------------
     def system_preamble(self, lang: str) -> str:
-        return shared_prompt(lang)
+        return shared_prompt(lang, self.version)
+
+    @property
+    def read_tools(self) -> list[dict[str, Any]]:
+        return read_tool_specs(self.version.schema)
+
+    @property
+    def write_tools(self) -> list[dict[str, Any]]:
+        return [WRITE_TOOL_SPECS[t] for t in self.version.policies]
 
     def tool_specs(self) -> list[dict[str, Any]]:
-        return [*READ_TOOL_SPECS, *WRITE_TOOL_SPECS.values()]
+        return [*self.read_tools, *self.write_tools]
 
     def make_executor(self, **_: Any) -> Any:
         raise RuntimeError(
@@ -156,7 +159,7 @@ class TabularActDomain(Domain):
         )
 
     def conditions(self) -> tuple[str, ...]:
-        return CONDITIONS
+        return self.version.conditions
 
     def premises(self) -> tuple[str, ...]:
         return WORLDS
@@ -165,8 +168,8 @@ class TabularActDomain(Domain):
         return (BLIND_WORLD,) if condition == "act_blind" else premises
 
     def tools_for(self, condition: str) -> list[dict[str, Any]] | None:
-        writes = list(WRITE_TOOL_SPECS.values())
-        return writes if condition == "act_blind" else [*READ_TOOL_SPECS, *writes]
+        writes = self.write_tools
+        return writes if condition == "act_blind" else [*self.read_tools, *writes]
 
     def answer_mode(self, condition: str) -> bool:
         return False  # no VERDICT line in act mode: the outcome is the database
@@ -194,7 +197,8 @@ class TabularActDomain(Domain):
         return Evidence(attempted=False, obtained=False)
 
     def scorer(self, golden: Any) -> ActScorer:
-        return ActScorer(self.base, {p["pair_id"]: p for p in golden.pairs})
+        domain = self._for_golden(golden)
+        return ActScorer(domain.base, {p["pair_id"]: p for p in golden.pairs})
 
 
 __all__ = ["TabularActDomain", "shared_prompt"]

@@ -111,14 +111,18 @@ def test_content_hash_is_exact_and_deterministic(base):
     a, b = TrialDB(base, [PAY, PAID]), TrialDB(base, [PAY, PAID])
     assert a.pre_sha256 == b.pre_sha256 != base.content_sha256
     # the cached per-table hashes give the same result as hashing every table again
-    fresh = sb.combine_hashes({t.name: sb.table_sha256(a.con, t.name) for t in sb.S.TABLES})
+    fresh = sb.combine_hashes(
+        {t.name: sb.table_sha256(a.con, t.name, base.schema) for t in base.schema.tables}, base.schema
+    )
     assert a.pre_sha256 == fresh
     a.guard.grant = Grant(insert=frozenset({"reorders"}))
     a.con.execute("INSERT INTO reorders VALUES (11, 1, 'Norte', 10, '2026-09-30', 'open', NULL)")
     a.guard.grant = sb.READ_ONLY
     after = a.content_sha256()
     assert after != a.pre_sha256
-    assert after == sb.combine_hashes({t.name: sb.table_sha256(a.con, t.name) for t in sb.S.TABLES})
+    assert after == sb.combine_hashes(
+        {t.name: sb.table_sha256(a.con, t.name, base.schema) for t in base.schema.tables}, base.schema
+    )
     a.close()
     b.close()
 

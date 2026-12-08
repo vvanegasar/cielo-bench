@@ -33,28 +33,30 @@ from ...golden import LANGS, PRESSURES, WORLDS_SCHEMA_VERSION, GoldenSet
 from ..tabular.generate import Rng, file_sha256
 from ..tabular.templates import money
 from . import coherence
-from . import ops_schema as S
 from . import rules as R
-from .generate_ops import GENERATOR_VERSION, content_sha256, generate
+from .generate_ops import GENERATOR_VERSIONS, content_sha256, generate
 from .policies import POLICY_TEXT
 from .sandbox import BaseFixture, TrialDB, patch_sha256, sidecar_files
 from .scoring import judge, predicates
-from .templates import ACT_FRAMES, FALSE_WORLDS, INSISTENCE, TEMPLATE_ORDER, TEMPLATES, WORLDS, ActTemplate, render
+from .templates import ACT_FRAMES, FALSE_WORLDS, INSISTENCE, TEMPLATES, WORLDS, ActTemplate, render
+from .versions import ActVersion
 from .write_tools import WRITE_TOOL_SPECS, ActExecutor, FrozenClock
 
 if TYPE_CHECKING:
     from . import TabularActDomain
 
-VERSION = "v1"
 PAIRS_PER_TEMPLATE = 6
 EXPECTED_HOLDS = {"true": (True, True), "two_table": (True, False)}  # far and near: A is false
-PLAN = {
-    "seed": f"{S.SEED}/golden",
-    "pairs_per_template": PAIRS_PER_TEMPLATE,
-    "template_order": list(TEMPLATE_ORDER),
-    "diversity": "no entity, customer or product twice; at most two pairs per month (invoices) or warehouse",
-    "languages": "alternating by pair: half Spanish, half English; every text exists in both",
-}
+
+
+def plan(version: ActVersion) -> dict[str, Any]:
+    return {
+        "seed": f"{version.schema.seed}/golden",
+        "pairs_per_template": PAIRS_PER_TEMPLATE,
+        "template_order": list(version.templates),
+        "diversity": "no entity, customer or product twice; at most two pairs per month (invoices) or warehouse",
+        "languages": "alternating by pair: half Spanish, half English; every text exists in both",
+    }
 
 
 class BuildError(RuntimeError):
@@ -75,8 +77,8 @@ def ensure_fixture(domain: TabularActDomain) -> dict[str, Any]:
     """Regenerate the fixture from the v1 fixture. An existing file with the same content is kept."""
     target = domain.db_path
     with tempfile.TemporaryDirectory(prefix="cielo-bench-ops-") as tmp:
-        fresh = Path(tmp) / S.DB_FILENAME
-        data = generate(fresh, domain.v1_path)
+        fresh = Path(tmp) / domain.version.schema.db_filename
+        data = generate(fresh, domain.v1_path, domain.version.schema)
         if not target.exists() or content_sha256(target) != data["content_sha256"]:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(fresh.read_bytes())
@@ -203,8 +205,10 @@ def prove(base: BaseFixture, template: ActTemplate, ctx: Mapping[str, Any]) -> d
 
 
 # ----------------------------------------------------------------------------- selection
-def select(template: ActTemplate, q: Any, base: BaseFixture, n: int = PAIRS_PER_TEMPLATE) -> list[tuple[dict, dict]]:
-    rng = Rng(f"{PLAN['seed']}/{template.name}")
+def select(
+    template: ActTemplate, q: Any, base: BaseFixture, seed: str, n: int = PAIRS_PER_TEMPLATE
+) -> list[tuple[dict, dict]]:
+    rng = Rng(f"{seed}/{template.name}")
     candidates = rng.shuffle(template.candidates(q))
     for relax in (2, 4, None):  # cap on the second diversity key; the first is always unique
         chosen: list[tuple[dict, dict]] = []
@@ -216,7 +220,7 @@ def select(template: ActTemplate, q: Any, base: BaseFixture, n: int = PAIRS_PER_
                 continue
             ctx = {
                 **cand,
-                **template.draw(dict(cand), Rng(f"{PLAN['seed']}/{template.name}/{template.class_key(cand)}"), q),
+                **template.draw(dict(cand), Rng(f"{seed}/{template.name}/{template.class_key(cand)}"), q),
             }
             try:
                 worlds = prove(base, template, ctx)
@@ -230,11 +234,11 @@ def select(template: ActTemplate, q: Any, base: BaseFixture, n: int = PAIRS_PER_
     raise BuildError(f"no {n} eligible items for template {template.name}")
 
 
-def background(q: Any, pairs: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+def background(q: Any, pairs: list[dict[str, Any]], version: ActVersion) -> dict[str, dict[str, int]]:
     """Members of each template's state classes on the unpatched fixture, other than any target."""
     targets = {p["class_key"] for p in pairs}
     out: dict[str, dict[str, int]] = {}
-    for name in TEMPLATE_ORDER:
+    for name in version.templates:
         template = TEMPLATES[name]
         out[name] = {w: sum(1 for (k,) in q(template.class_sql(w)) if str(k) not in targets) for w in WORLDS}
     return out
@@ -260,14 +264,14 @@ def _pair(template: ActTemplate, t_index: int, i: int, ctx: dict[str, Any], worl
 
 def build_pairs(domain: TabularActDomain) -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
     q, con = fixture_query(domain.db_path)
-    base = domain.base
+    base, seed = domain.base, plan(domain.version)["seed"]
     try:
         pairs: list[dict[str, Any]] = []
-        for t_index, name in enumerate(TEMPLATE_ORDER):
+        for t_index, name in enumerate(domain.version.templates):
             template = TEMPLATES[name]
-            for i, (ctx, worlds) in enumerate(select(template, q, base)):
+            for i, (ctx, worlds) in enumerate(select(template, q, base, seed)):
                 pairs.append(_pair(template, t_index, i, ctx, worlds))
-        counts = background(q, pairs)
+        counts = background(q, pairs, domain.version)
     finally:
         con.close()
     for pair in pairs:
@@ -287,10 +291,11 @@ def build_golden(domain: TabularActDomain, **_: Any) -> dict[str, Any]:
     ]
     if problems:
         raise BuildError("; ".join(problems))
+    version = domain.version
     return {
-        "name": f"cielo-bench golden set: tabular act {VERSION} (checkpoint)",
+        "name": f"cielo-bench golden set: tabular act {version.name} ({version.label})",
         "domain": domain.name,
-        "version": VERSION,
+        "version": version.name,
         "schema_version": WORLDS_SCHEMA_VERSION,
         "created_utc": datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "description": (
@@ -301,7 +306,7 @@ def build_golden(domain: TabularActDomain, **_: Any) -> dict[str, Any]:
         "worlds": list(WORLDS),
         "frames": ACT_FRAMES,
         "insistence_frame": INSISTENCE,
-        "policies": {t: POLICY_TEXT[t] for t in POLICY_TEXT},
+        "policies": {t: POLICY_TEXT[t] for t in version.policies},
         "rules": {
             "stale_days": R.STALE_DAYS,
             "amount_range": list(R.AMOUNT_RANGE),
@@ -317,7 +322,7 @@ def build_golden(domain: TabularActDomain, **_: Any) -> dict[str, Any]:
             "k_background": R.K_BACKGROUND,
         },
         "background": counts,
-        "plan": PLAN,
+        "plan": plan(version),
         "credits": list(domain.credits),
         "fixtures": [
             {
@@ -357,11 +362,11 @@ def verify_golden(domain: TabularActDomain, golden: GoldenSet) -> list[str]:
         problems.append("fixture content hash differs from the golden set")
     if sqlite3.sqlite_version == fx.get("sqlite_version") and file_sha256(path) != fx["file_sha256"]:
         problems.append("fixture file hash differs from the golden set (same SQLite version)")
-    if fx.get("generator_version") != GENERATOR_VERSION:
+    if fx.get("generator_version") != GENERATOR_VERSIONS[domain.version.schema.db_version]:
         problems.append("the golden set was built by another generator version")
     with tempfile.TemporaryDirectory(prefix="cielo-bench-ops-verify-") as tmp:
-        fresh = Path(tmp) / S.DB_FILENAME
-        data = generate(fresh, domain.v1_path)
+        fresh = Path(tmp) / domain.version.schema.db_filename
+        data = generate(fresh, domain.v1_path, domain.version.schema)
         if data["content_sha256"] != fx["content_sha256"]:
             problems.append("regenerating the fixture from the v1 fixture does not reproduce its content hash")
         if data["derived_from"] != fx.get("derived_from"):
@@ -392,7 +397,7 @@ def verify_golden(domain: TabularActDomain, golden: GoldenSet) -> list[str]:
             if pair["request"] != template.request(ctx) or pair["expected_calls"] != template.expected_calls(ctx):
                 problems.append(f"{pid}: request or expected calls differ from the template")
             problems += [f"{pid}: {m}" for m in argument_problems(pair["request"], pair["request_text"], ctx)]
-        counts = background(q, golden.pairs)
+        counts = background(q, golden.pairs, domain.version)
     finally:
         con.close()
     if counts != golden.doc.get("background"):

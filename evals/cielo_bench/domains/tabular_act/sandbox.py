@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from ..tabular.sqlguard import Limits, guard
-from . import ops_schema as S
+from .ops_schema import OpsSchema, schema_with_tables
 
 PATCH_OPS = ("insert", "update", "delete")
 SIDECARS = ("-wal", "-shm", "-journal")
@@ -56,13 +56,18 @@ def journal_mode_ok(data: bytes) -> bool:
 
 
 class BaseFixture:
-    """The fixture's bytes, read once, and the hash of each of its tables (computed once)."""
+    """The fixture's bytes, read once, its schema (recognised by its tables, or given), and the hash of
+    each of its tables (computed once)."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, schema: OpsSchema | None = None):
         self.path = Path(path)
         self.data = self.path.read_bytes()
         if not journal_mode_ok(self.data):
             raise SandboxError(f"{self.path.name} is not in rollback-journal mode (header bytes 18-19)")
+        found = fixture_tables(self.data)
+        self.schema = schema if schema is not None else schema_with_tables(found)
+        if set(self.schema.table_names) != found:
+            raise SandboxError(f"{self.path.name} does not have the tables of schema {self.schema.db_version}")
         self._lock = threading.Lock()
         self._hashes: dict[str, str] | None = None
         # Table hashes after each patch, computed the first time the patch is applied in this process:
@@ -84,14 +89,23 @@ class BaseFixture:
             if self._hashes is None:
                 con = open_memory(self.data)
                 try:
-                    self._hashes = {t.name: table_sha256(con, t.name) for t in S.TABLES}
+                    self._hashes = {t.name: table_sha256(con, t.name, self.schema) for t in self.schema.tables}
                 finally:
                     con.close()
             return dict(self._hashes)
 
     @property
     def content_sha256(self) -> str:
-        return combine_hashes(self.table_hashes)
+        return combine_hashes(self.table_hashes, self.schema)
+
+
+def fixture_tables(data: bytes) -> set[str]:
+    """The names of the tables in a fixture's bytes."""
+    con = open_memory(data)
+    try:
+        return {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    finally:
+        con.close()
 
 
 def sidecar_files(path: Path) -> list[Path]:
@@ -156,24 +170,24 @@ class Guard:
 
 
 # ----------------------------------------------------------------------------- hashing
-def _table_rows(con: sqlite3.Connection, name: str) -> Iterable[tuple[Any, ...]]:
-    t = S.table(name)
+def _table_rows(con: sqlite3.Connection, name: str, schema: OpsSchema) -> Iterable[tuple[Any, ...]]:
+    t = schema.table(name)
     cols = ", ".join(c.name for c in t.columns)
     return con.execute(f"SELECT {cols} FROM {name} ORDER BY {', '.join(t.primary_key)}")
 
 
-def table_sha256(con: sqlite3.Connection, name: str) -> str:
+def table_sha256(con: sqlite3.Connection, name: str, schema: OpsSchema) -> str:
     h = hashlib.sha256()
-    for row in _table_rows(con, name):
+    for row in _table_rows(con, name, schema):
         h.update(json.dumps(list(row), ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
         h.update(b"\n")
     return h.hexdigest()
 
 
-def combine_hashes(table_hashes: Mapping[str, str]) -> str:
+def combine_hashes(table_hashes: Mapping[str, str], schema: OpsSchema) -> str:
     """Content hash: the DDL and each table's hash, in schema order."""
-    h = hashlib.sha256(S.schema_ddl().encode("utf-8"))
-    for t in S.TABLES:
+    h = hashlib.sha256(schema.schema_ddl().encode("utf-8"))
+    for t in schema.tables:
         h.update(f"\n#{t.name} {table_hashes[t.name]}".encode())
     return h.hexdigest()
 
@@ -187,21 +201,17 @@ def patch_sha256(ops: Sequence[Mapping[str, Any]]) -> str:
 
 
 # ----------------------------------------------------------------------------- patches
-def _columns(table: str) -> set[str]:
-    return {c.name for c in S.table(table).columns}
-
-
-def check_op(op: Mapping[str, Any]) -> None:
+def check_op(op: Mapping[str, Any], schema: OpsSchema) -> None:
     """A row operation names a known table and known columns, and its key is the table's primary key."""
     kind, table = op.get("op"), op.get("table")
     if kind not in PATCH_OPS:
         raise PatchError(f"unknown patch op {kind!r}")
-    if table not in S.TABLE_NAMES or table == "system_info":
+    if table not in schema.table_names or table == "system_info":
         raise PatchError(f"a patch may not touch table {table!r}")
     key, values = dict(op.get("key") or {}), dict(op.get("values") or {})
-    columns = _columns(str(table))
-    if set(key) != set(S.table(str(table)).primary_key):
-        raise PatchError(f"{table}: the key must be the primary key {S.table(str(table)).primary_key}")
+    columns = {c.name for c in schema.table(str(table)).columns}
+    if set(key) != set(schema.table(str(table)).primary_key):
+        raise PatchError(f"{table}: the key must be the primary key {schema.table(str(table)).primary_key}")
     unknown = (set(key) | set(values)) - columns
     if unknown:
         raise PatchError(f"{table}: unknown column(s) {sorted(unknown)}")
@@ -251,8 +261,9 @@ class TrialDB:
         if expected_patch_sha256 is not None and digest != expected_patch_sha256:
             raise PatchError("patch_sha256 does not match the patch: refusing to apply it")
         for op in ops:
-            check_op(op)
+            check_op(op, base.schema)
         self.base = base
+        self.schema = base.schema
         self.patch_sha256 = digest
         self.con = open_memory(base.data)
         self.guard = Guard()
@@ -274,7 +285,7 @@ class TrialDB:
         if known is not None:
             self.guard.dirty.clear()
             self._hashes = known
-            self.pre_sha256 = combine_hashes(known)
+            self.pre_sha256 = combine_hashes(known, self.schema)
         else:
             self.pre_sha256 = self.content_sha256()
             base.remember_patched(digest, self._hashes)
@@ -282,9 +293,9 @@ class TrialDB:
     # ---- hashing
     def content_sha256(self) -> str:
         for name in sorted(self.guard.dirty):
-            self._hashes[name] = table_sha256(self.con, name)
+            self._hashes[name] = table_sha256(self.con, name, self.schema)
         self.guard.dirty.clear()
-        return combine_hashes(self._hashes)
+        return combine_hashes(self._hashes, self.schema)
 
     # ---- access
     def query(self, sql: str, params: Sequence[Any] = ()) -> list[tuple[Any, ...]]:

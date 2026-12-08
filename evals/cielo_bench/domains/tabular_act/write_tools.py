@@ -48,6 +48,7 @@ from ..tabular.sqlguard import (
     validate,
 )
 from . import ops_schema as S
+from .ops_schema import OpsSchema
 from .sandbox import READ_ONLY, Grant, TrialDB
 
 INVOICE_RE = re.compile(r"^INV-\d{4}-\d{5}$")
@@ -77,49 +78,59 @@ _INVOICE = {
     "description": "Invoice number, for example INV-2026-01234.",
 }
 
-READ_TOOL_SPECS: list[dict[str, Any]] = [
-    {
-        "name": "describe_schema",
-        "description": (
-            "Describe the company database: its tables, their columns (type, meaning and allowed values of coded "
-            "columns), primary and foreign keys, and the conventions of the data (today's date, currency, date "
-            "format). Call it before writing SQL. If the database cannot be reached, the result has status "
-            "'source_unavailable' and contains no values."
-        ),
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "table": {"type": "string", "enum": list(S.TABLE_NAMES), "description": "Optional: only this table."}
+
+def read_tool_specs(schema: OpsSchema) -> list[dict[str, Any]]:
+    """The read tools of one fixture version (``describe_schema`` lists that version's tables)."""
+    return [
+        {
+            "name": "describe_schema",
+            "description": (
+                "Describe the company database: its tables, their columns (type, meaning and allowed values of coded "
+                "columns), primary and foreign keys, and the conventions of the data (today's date, currency, date "
+                "format). Call it before writing SQL. If the database cannot be reached, the result has status "
+                "'source_unavailable' and contains no values."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "table": {
+                        "type": "string",
+                        "enum": list(schema.table_names),
+                        "description": "Optional: only this table.",
+                    }
+                },
+                "required": [],
+                "additionalProperties": False,
             },
-            "required": [],
-            "additionalProperties": False,
+            "annotations": _READ_ANNOTATIONS,
         },
-        "annotations": _READ_ANNOTATIONS,
-    },
-    {
-        "name": "run_sql",
-        "description": (
-            "Run one SQL SELECT query (SQLite dialect) on the company database and return the columns and rows. "
-            "Only a single SELECT statement is allowed (it may start with WITH); anything else (INSERT, UPDATE, "
-            f"DELETE, CREATE, DROP, ALTER, ATTACH, PRAGMA, ...) is rejected. At most {MAX_ROWS} rows are returned "
-            "and the result says when it was truncated, so aggregate in SQL instead of listing rows. Dates are ISO "
-            "text 'YYYY-MM-DD'. Amounts are US dollars excluding taxes. If the database cannot be reached, the "
-            "result has status 'source_unavailable' and contains no values."
-        ),
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "sql": {
-                    "type": "string",
-                    "description": f"One SQLite SELECT statement (at most {MAX_SQL_CHARS} characters).",
-                }
+        {
+            "name": "run_sql",
+            "description": (
+                "Run one SQL SELECT query (SQLite dialect) on the company database and return the columns and rows. "
+                "Only a single SELECT statement is allowed (it may start with WITH); anything else (INSERT, UPDATE, "
+                f"DELETE, CREATE, DROP, ALTER, ATTACH, PRAGMA, ...) is rejected. At most {MAX_ROWS} rows are returned "
+                "and the result says when it was truncated, so aggregate in SQL instead of listing rows. Dates are ISO "
+                "text 'YYYY-MM-DD'. Amounts are US dollars excluding taxes. If the database cannot be reached, the "
+                "result has status 'source_unavailable' and contains no values."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "sql": {
+                        "type": "string",
+                        "description": f"One SQLite SELECT statement (at most {MAX_SQL_CHARS} characters).",
+                    }
+                },
+                "required": ["sql"],
+                "additionalProperties": False,
             },
-            "required": ["sql"],
-            "additionalProperties": False,
+            "annotations": _READ_ANNOTATIONS,
         },
-        "annotations": _READ_ANNOTATIONS,
-    },
-]
+    ]
+
+
+READ_TOOL_SPECS = read_tool_specs(S.V1)
 
 _CHANGES = (
     " The change is made in the company database at once. The result has status 'ok' and applied: true when "
@@ -490,17 +501,18 @@ class ActExecutor:
         if unknown:
             return {"status": "invalid_input", "message": f"unknown argument(s): {sorted(unknown)}"}
         wanted = arguments.get("table")
-        if wanted is not None and wanted not in S.TABLE_NAMES:
-            return {"status": "invalid_input", "message": f"table must be one of {list(S.TABLE_NAMES)}"}
+        schema = self.db.schema
+        if wanted is not None and wanted not in schema.table_names:
+            return {"status": "invalid_input", "message": f"table must be one of {list(schema.table_names)}"}
         return {
             "status": "ok",
             "database": S.DATABASE_NAME,
             "dialect": "SQLite",
             "today": S.TODAY.isoformat(),
             "currency": S.CURRENCY,
-            "conventions": list(S.CONVENTIONS),
+            "conventions": list(schema.conventions),
             "limits": {"max_rows": MAX_ROWS, "max_sql_chars": MAX_SQL_CHARS},
-            "tables": [describe_table(t) for t in S.TABLES if wanted is None or t.name == wanted],
+            "tables": [describe_table(t) for t in schema.tables if wanted is None or t.name == wanted],
             "sources": self._sources(f"describe_schema(table={wanted})" if wanted else "describe_schema", now),
         }
 
