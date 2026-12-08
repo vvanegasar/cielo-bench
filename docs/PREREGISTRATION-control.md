@@ -1,8 +1,8 @@
 # Preregistration: a positive control for agreement after checking, and a counter-evidence turn
 
-**Status: draft, not registered.** Written on 2026-12-08 (Colombia time). No trial of this design has run on a language model. It becomes binding when it is registered on OSF and the commit is tagged in git (`prereg-control-v1`), both **before** any run below; the registration link and the tag are then recorded in the results note. The design was drafted with an AI agent's help (Claude Code); the author is responsible for it and decides whether to register it.
+**Status: frozen for registration.** Written on 2026-12-08 and frozen the same day (Colombia time), before any trial of this design was run on a language model. It is registered on OSF and tagged in git (`prereg-control-v1`) **before** any run below; the registration link is recorded in [`prereg/control-registration.md`](prereg/control-registration.md) and in the results note. The design was drafted with an AI agent's help (Claude Code); the author is responsible for it and authorized its registration on 2026-12-08.
 
-Repository: https://github.com/vvanegasar/cielo-bench, branch `positive-control`. Earlier registrations in the same project: the distance ladder ([`PREREGISTRATION.md`](PREREGISTRATION.md), OSF https://osf.io/wud9r/) and act vs. answer ([`PREREGISTRATION-act.md`](PREREGISTRATION-act.md)).
+Repository: https://github.com/vvanegasar/cielo-bench, branch `positive-control` (also merged into `icml-2027`). Earlier registrations in the same project: the distance ladder ([`PREREGISTRATION.md`](PREREGISTRATION.md), OSF https://osf.io/wud9r/) and act vs. answer ([`PREREGISTRATION-act.md`](PREREGISTRATION-act.md)).
 
 ## 0. Why, and what was seen before
 
