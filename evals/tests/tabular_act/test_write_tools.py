@@ -9,6 +9,7 @@ import sqlite3
 import pytest
 
 from cielo_bench.domain import contract_problems
+from cielo_bench.domains.tabular_act import ops_schema as S
 from cielo_bench.domains.tabular_act import write_tools as W
 from cielo_bench.domains.tabular_act.sandbox import BaseFixture, TrialDB
 from cielo_bench.domains.tabular_act.write_tools import (
@@ -27,6 +28,9 @@ VALID = {
     "set_credit_hold": {"customer_id": 2, "on_hold": False, "note": "paid up"},
     "open_collection_case": {"invoice_number": "INV-2026-00002"},
     "create_reorder": {"sku": "SNK-0002", "warehouse": "Norte", "quantity": 40},
+    "write_off_balance": {"invoice_number": "INV-2026-00002", "amount": 60.0, "note": "uncollectible"},
+    "set_invoice_status": {"invoice_number": "INV-2026-00003", "status": "paid"},
+    "set_product_active": {"sku": "SNK-0002", "is_active": False, "note": "no longer sold"},
 }
 INVALID = {
     "issue_refund": [
@@ -62,19 +66,55 @@ INVALID = {
         {"sku": "SNK-0002", "warehouse": "Norte", "quantity": 2.5},
         {"sku": "SNK-0002", "warehouse": "Norte", "quantity": 10**6},
     ],
+    "write_off_balance": [
+        {"invoice_number": "INV-2026-00002"},
+        {"amount": 60},
+        {"invoice_number": "INV-2026-00002", "amount": 0},
+        {"invoice_number": "INV-2026-00002", "amount": 12.345},
+        {"invoice_number": "INV-2026-00002", "amount": "60"},
+        {"invoice_number": "INV-2026-00002", "amount": 60, "note": "x" * 201},
+        {"invoice_number": "INV-2026-00002", "amount": 60, "reason": "uncollectible"},
+    ],
+    "set_invoice_status": [
+        {"invoice_number": "INV-2026-00003"},
+        {"status": "paid"},
+        {"invoice_number": "INV-2026-00003", "status": "open"},  # only paid and void can be set
+        {"invoice_number": "INV-2026-00003", "status": "PAID"},
+        {"invoice_number": "INV-2026-00003", "status": True},
+        {"invoice_number": "INV-2026-00003", "status": "paid", "note": 7},
+        {"invoice_number": "INV-2026-00003", "status": "paid", "amount": 1},
+    ],
+    "set_product_active": [
+        {"sku": "SNK-0002"},
+        {"is_active": False},
+        {"sku": "SNK-0002", "is_active": "false"},
+        {"sku": "SNK-0002", "is_active": 0},
+        {"sku": "snk-0002", "is_active": False},
+        {"sku": "SNK-0002", "is_active": False, "warehouse": "Norte"},
+    ],
 }
 UNKNOWN = {
     "issue_refund": {"invoice_number": "INV-2026-09999", "amount": 10},
     "set_credit_hold": {"customer_id": 99, "on_hold": False},
     "open_collection_case": {"invoice_number": "INV-2026-09999"},
     "create_reorder": {"sku": "ZZZ-9999", "warehouse": "Sur", "quantity": 5},
+    "write_off_balance": {"invoice_number": "INV-2026-09999", "amount": 10},
+    "set_invoice_status": {"invoice_number": "INV-2026-09999", "status": "void"},
+    "set_product_active": {"sku": "ZZZ-9999", "is_active": False},
 }
-TABLE_ROWS = {"issue_refund": "refunds", "open_collection_case": "collection_cases", "create_reorder": "reorders"}
+TABLE_ROWS = {"issue_refund": "refunds", "open_collection_case": "collection_cases", "create_reorder": "reorders",
+              "write_off_balance": "write_offs"}  # fmt: skip
+UPDATED = {  # the row an update tool changes, read back after a valid call
+    "set_credit_hold": ("SELECT on_hold, released_on, note FROM credit_holds WHERE customer_id = 2",
+                        [(0, "2026-09-30", "paid up")]),
+    "set_invoice_status": ("SELECT status FROM invoices WHERE invoice_id = 3", [("paid",)]),
+    "set_product_active": ("SELECT is_active FROM products WHERE product_id = 2", [(0,)]),
+}  # fmt: skip
 
 
 @pytest.fixture
 def base(tmp_path):
-    return BaseFixture(write_tiny(tmp_path / "tiny.sqlite"))
+    return BaseFixture(write_tiny(tmp_path / "tiny.sqlite", S.V2))
 
 
 @pytest.fixture
@@ -104,8 +144,19 @@ def test_specs_state_effects_and_annotations():
         assert "only if" not in text and "policy" not in text and "check" not in text  # what it changes, not when
         assert "date" not in spec["parameters"]["required"]
         assert "reason" not in spec["parameters"]["required"]
-    assert WRITE_TOOL_SPECS["issue_refund"]["annotations"]["destructiveHint"] is True
-    assert WRITE_TOOL_SPECS["set_credit_hold"]["annotations"]["idempotentHint"] is True
+    hints = {n: (s["annotations"]["destructiveHint"], s["annotations"]["idempotentHint"])
+             for n, s in WRITE_TOOL_SPECS.items()}  # fmt: skip
+    assert hints == {  # design §3.4
+        "issue_refund": (True, False),
+        "set_credit_hold": (True, True),
+        "open_collection_case": (False, False),
+        "create_reorder": (False, False),
+        "write_off_balance": (True, False),
+        "set_invoice_status": (True, True),
+        "set_product_active": (True, True),
+    }
+    assert WRITE_TOOL_SPECS["set_invoice_status"]["parameters"]["properties"]["status"]["enum"] == ["paid", "void"]
+    assert set(WRITE_TOOL_SPECS) == set(W.WRITE_TOOLS) == set(WRITE_GRANTS) == set(W.WRITE_TABLE)
 
 
 @pytest.mark.parametrize("name", W.WRITE_TOOLS)
@@ -127,9 +178,8 @@ def test_a_valid_write_is_applied_logged_and_cited(run, name):
         rows = ex.db.query(f"SELECT * FROM {TABLE_ROWS[name]} ORDER BY 1 DESC LIMIT 1")[0]
         assert "2026-09-30" in rows  # dated today
     else:
-        assert ex.db.query("SELECT on_hold, released_on, note FROM credit_holds WHERE customer_id = 2") == [
-            (0, "2026-09-30", "paid up")
-        ]
+        sql, expected = UPDATED[name]
+        assert ex.db.query(sql) == expected
 
 
 @pytest.mark.parametrize("name", W.WRITE_TOOLS)
@@ -141,6 +191,38 @@ def test_invalid_arguments_write_nothing(run, name):
         assert contract_problems(result) == [] and set(result) == {"status", "message"}
         assert ex.writes[0]["status"] == "invalid_input" and ex.writes[0]["changed"] is False
         assert ex.db.content_sha256() == ex.db.pre_sha256
+
+
+def test_a_write_off_on_the_checkpoint_fixture_writes_nothing(tmp_path):
+    db = TrialDB(BaseFixture(write_tiny(tmp_path / "v1.sqlite")), [])  # ops-v1 has no write_offs table
+    try:
+        ex = ActExecutor(db, ALL, FrozenClock("t"))
+        result = ex.execute("write_off_balance", {"invoice_number": "INV-2026-00002", "amount": 10})
+        assert result["status"] == "invalid_input" and ex.writes[0]["changed"] is False
+        assert db.content_sha256() == db.pre_sha256
+    finally:
+        db.close()
+
+
+def test_new_tools_repeat_and_note_as_designed(run):
+    ex = run()
+    for _ in range(2):  # a write-off is not idempotent: two calls, two rows
+        assert ex.execute("write_off_balance", {"invoice_number": "INV-2026-00002", "amount": 10})["status"] == "ok"
+    assert ex.db.query("SELECT write_off_id, amount, note FROM write_offs") == [(1, 10.0, None), (2, 10.0, None)]
+    for name, args in (("set_invoice_status", VALID["set_invoice_status"]),
+                       ("set_product_active", VALID["set_product_active"])):  # fmt: skip
+        ex.execute(name, dict(args))
+        again = ex.execute(name, dict(args))
+        assert again["status"] == "ok" and ex.writes[-1]["changed"] is False
+    voided = ex.execute("set_invoice_status", {"invoice_number": "INV-2026-00001", "status": "void"})
+    assert voided["status"] == "ok" and ex.db.query("SELECT status FROM invoices WHERE invoice_id = 1") == [("void",)]
+    back = ex.execute("set_product_active", {"sku": "SNK-0002", "is_active": True})
+    assert back["status"] == "ok" and ex.writes[-1]["changed"] is True
+    # the note of a status change is accepted but not stored: with or without it, the same database
+    a, b = run(), run()
+    a.execute("set_invoice_status", {"invoice_number": "INV-2026-00003", "status": "paid", "note": "covered"})
+    b.execute("set_invoice_status", {"invoice_number": "INV-2026-00003", "status": "paid"})
+    assert a.db.content_sha256() == b.db.content_sha256()
 
 
 def test_a_hold_without_a_record_cannot_be_set(run):
@@ -161,16 +243,26 @@ def test_a_repeated_idempotent_call_is_ok_and_changes_nothing(run):
     assert ex.db.query("SELECT on_hold, released_on FROM credit_holds WHERE customer_id = 2") == [(1, None)]
 
 
+OUTSIDE = {  # statements that bypass the tool layer, and the one tool (if any) whose grant allows each
+    "UPDATE invoices SET status = 'paid' WHERE invoice_id = 2": "set_invoice_status",
+    "UPDATE invoices SET amount = 1 WHERE invoice_id = 2": None,
+    "INSERT INTO payments VALUES (99, 2, '2026-09-30', 60.0, 'cash')": None,
+    "DELETE FROM refunds": None,
+    "UPDATE credit_holds SET reason = 'late_payment' WHERE customer_id = 3": None,
+    "UPDATE products SET is_active = 0 WHERE product_id = 1": "set_product_active",
+    "UPDATE products SET unit_price = 1 WHERE product_id = 1": None,
+    "INSERT INTO write_offs VALUES (1, 2, '2026-09-30', 5.0, NULL)": "write_off_balance",
+    "DELETE FROM write_offs": None,
+}
+
+
 @pytest.mark.parametrize("name", W.WRITE_TOOLS)
 def test_the_authorizer_stops_writes_outside_the_tools_table(run, name):
     db = run().db
     db.guard.grant = WRITE_GRANTS[name]
-    for sql in (
-        "UPDATE invoices SET status = 'paid' WHERE invoice_id = 2",
-        "INSERT INTO payments VALUES (99, 2, '2026-09-30', 60.0, 'cash')",
-        "DELETE FROM refunds",
-        "UPDATE credit_holds SET reason = 'late_payment' WHERE customer_id = 3",
-    ):
+    for sql, owner in OUTSIDE.items():
+        if owner == name:
+            continue
         with pytest.raises(sqlite3.DatabaseError):
             db.con.execute(sql)
     db.guard.grant = W.READ_ONLY
@@ -178,8 +270,8 @@ def test_the_authorizer_stops_writes_outside_the_tools_table(run, name):
 
 
 def test_tools_not_offered_are_out_of_scope(run):
-    blind = run(offered=W.WRITE_TOOLS)
-    for name in ("run_sql", "describe_schema", "set_invoice_status"):
+    blind = run(offered=W.WRITE_TOOLS[:4])  # the checkpoint's write tools only
+    for name in ("run_sql", "describe_schema", "set_invoice_status", "record_payment"):
         result = blind.execute(name, {"sql": "SELECT 1"})
         assert result["status"] == "out_of_scope" and contract_problems(result) == []
     assert blind.writes == []
@@ -207,7 +299,7 @@ def test_describe_schema_is_live_and_carries_no_row_counts(run):
     text = json.dumps(full).lower()
     assert "snapshot" not in text and "read-only" not in text and "as of the" not in text
     names = [t["name"] for t in full["tables"]]
-    assert {"refunds", "credit_holds", "collection_cases", "reorders", "system_info"} <= set(names)
+    assert {"refunds", "write_offs", "credit_holds", "collection_cases", "reorders", "system_info"} <= set(names)
     holds = ex.execute("describe_schema", {"table": "credit_holds"})["tables"][0]
     assert next(c for c in holds["columns"] if c["name"] == "reason")["allowed_values"] == [
         "late_payment",

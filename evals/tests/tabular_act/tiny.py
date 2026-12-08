@@ -37,6 +37,7 @@ ROWS: dict[str, list[tuple]] = {
     "payments": [(10, 1, "2026-08-20", 83.0, "card")],
     "inventory": [(1, "Centro", 25, "2026-09-20"), (1, "Norte", 90, None), (2, "Centro", 5, "2026-09-01")],
     "refunds": [],
+    "write_offs": [],  # ops-v2 only
     "credit_holds": [
         (2, 1, "late_payment", "2026-09-15", None, None),
         (3, 0, "risk_review", "2026-05-01", "2026-06-01", None),

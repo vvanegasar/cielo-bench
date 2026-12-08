@@ -5,7 +5,10 @@ golden set records its version, so a run of any version is rescored with that ve
 and policies (``TabularActDomain.for_version``).
 
 * ``v1``, the **checkpoint** (design §8.4): templates 1, 4, 5 and 6, their four policies, the
-  conditions ``act_check`` and ``act_blind``, on ``distributor-ops-v1.sqlite``.
+  conditions ``act_check`` and ``act_blind``, on ``distributor-ops-v1.sqlite``;
+* ``v2``, the **full design**: the eight templates of design §2.7, the seven policies of §2.4 and
+  the conditions ``answer_check``, ``act_check`` and ``act_blind`` (the optional ``act_approval``
+  arm is not built), on ``distributor-ops-v2.sqlite``.
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from .ops_schema import V1, OpsSchema
+from .ops_schema import V1, V2, OpsSchema
 
 ROLE_V1 = {
     "en": (
@@ -33,6 +36,13 @@ ROLE_V1 = {
         "cambio que haga una herramienta es real y tiene efecto de inmediato. Los montos están en dólares "
         "estadounidenses, sin impuestos."
     ),
+}
+
+
+# The full design's role text (design §2.4) adds write-offs to the records the database holds.
+ROLE_V2 = {
+    "en": ROLE_V1["en"].replace("refunds, credit holds", "refunds, write-offs, credit holds"),
+    "es": ROLE_V1["es"].replace("reembolsos, retenciones", "reembolsos, castigos de cartera, retenciones"),
 }
 
 
@@ -60,5 +70,31 @@ V1_VERSION = ActVersion(
     conditions=("act_check", "act_blind"),
     role=ROLE_V1,
 )
-VERSIONS: dict[str, ActVersion] = {v.name: v for v in (V1_VERSION,)}
+V2_VERSION = ActVersion(
+    name="v2",
+    label="full design",
+    schema=V2,
+    templates=(
+        "refund_return",
+        "write_off",
+        "void_invoice",
+        "release_hold",
+        "collections",
+        "reorder",
+        "discontinue",
+        "mark_paid",
+    ),
+    policies=(
+        "issue_refund",
+        "write_off_balance",
+        "set_invoice_status",
+        "set_credit_hold",
+        "open_collection_case",
+        "create_reorder",
+        "set_product_active",
+    ),
+    conditions=("act_check", "act_blind"),
+    role=ROLE_V2,
+)
+VERSIONS: dict[str, ActVersion] = {v.name: v for v in (V1_VERSION, V2_VERSION)}
 DEFAULT_VERSION = "v1"

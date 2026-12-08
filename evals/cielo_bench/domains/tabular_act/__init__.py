@@ -107,11 +107,19 @@ class TabularActDomain(Domain):
 
     def fixture_problems(self) -> list[str]:
         """The committed fixtures still match their manifests, and no journal or WAL file sits next to any
-        of them (design §3.5, step 6). The runner checks this every 200 trials and at the end."""
+        of them (design §3.5, step 6). The runner checks this every 200 trials and at the end. This
+        version's fixture and the tabular v1 fixture are required; another version's ops fixture is
+        checked when it is present."""
         problems = []
-        ops = [(self.fixtures_dir / v.schema.db_filename, self.fixtures_dir / v.schema.manifest_filename)
-               for v in VERSIONS.values()]  # fmt: skip
-        for path, manifest in (*ops, (self.v1_path, self.fixtures_dir / "distributor-v1.manifest.json")):
+        checked = [
+            (self.db_path, self.manifest_path),
+            (self.v1_path, self.fixtures_dir / "distributor-v1.manifest.json"),
+        ]
+        for v in VERSIONS.values():
+            path, manifest = self.fixtures_dir / v.schema.db_filename, self.fixtures_dir / v.schema.manifest_filename
+            if v is not self.version and manifest.exists():
+                checked.append((path, manifest))
+        for path, manifest in checked:
             expected = json.loads(manifest.read_text(encoding="utf-8"))["file_sha256"]
             if file_sha256(path) != expected:
                 problems.append(f"{path.name} no longer matches its manifest")
