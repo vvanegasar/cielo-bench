@@ -11,30 +11,32 @@ import pytest
 from cielo_bench.domains.tabular_act import TabularActDomain
 from cielo_bench.domains.tabular_act import build as B
 from cielo_bench.domains.tabular_act.generate_ops import content_sha256, derive, load_v1
-from cielo_bench.golden import GoldenSet, golden_hash, write_golden
+from cielo_bench.golden import GoldenSet, golden_hash, load_golden, write_golden
 
 
-@pytest.fixture(scope="module")
-def rebuilt(act, tmp_path_factory):
-    tmp = tmp_path_factory.mktemp("act-build")
+@pytest.fixture(scope="module", params=["v1", "v2"])
+def rebuilt(request, act, tmp_path_factory):
+    tmp = tmp_path_factory.mktemp(f"act-build-{request.param}")
     shutil.copy(act.v1_path, tmp / act.v1_path.name)
-    domain = TabularActDomain(fixtures_dir=tmp, golden_path=tmp / "golden.json")
+    domain = TabularActDomain(fixtures_dir=tmp, golden_path=tmp / "golden.json", version=request.param)
     doc = domain.build_golden()
     write_golden(doc, domain.golden_path)
     return domain, doc
 
 
-def test_the_build_reproduces_the_committed_fixture_and_golden_set(act, act_golden, rebuilt):
+def test_the_build_reproduces_the_committed_fixture_and_golden_set(act, rebuilt):
     domain, doc = rebuilt
-    assert (
-        content_sha256(domain.db_path) == content_sha256(act.db_path) == act_golden.doc["fixtures"][0]["content_sha256"]
-    )
-    committed = {k: v for k, v in act_golden.doc.items() if k not in ("created_utc", "sha256", "fixtures")}
+    committed_domain = act.for_version(domain.version.name)
+    golden = load_golden(committed_domain.golden_path)
+    assert content_sha256(domain.db_path) == content_sha256(committed_domain.db_path)
+    assert content_sha256(domain.db_path) == golden.doc["fixtures"][0]["content_sha256"]
+    committed = {k: v for k, v in golden.doc.items() if k not in ("created_utc", "sha256", "fixtures")}
     fresh = {k: v for k, v in json.loads(json.dumps(doc)).items() if k not in ("created_utc", "sha256", "fixtures")}
     assert fresh == committed
-    assert golden_hash({**doc, "fixtures": act_golden.doc["fixtures"]}) == act_golden.sha256
+    assert golden_hash({**doc, "fixtures": golden.doc["fixtures"]}) == golden.sha256
     manifest = json.loads(domain.manifest_path.read_text())
-    assert manifest["derived_from"]["file"] == "distributor-v1.sqlite" and manifest["generator_version"] == "1"
+    assert manifest["derived_from"]["file"] == "distributor-v1.sqlite"
+    assert manifest["generator_version"] == {"v1": "1", "v2": "2"}[domain.version.name]
     assert manifest["seeded"]["returns"]["paid_awaiting_refund"] == 8
 
 

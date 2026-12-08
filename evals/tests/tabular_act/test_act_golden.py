@@ -1,4 +1,5 @@
-"""The checkpoint's golden set and fixture: worlds, background, unambiguity, texts and the prompt."""
+"""The act golden sets and fixtures: worlds, background, unambiguity, texts and the prompt (the full
+design, v2, by default; the checkpoint, v1, still verifies)."""
 
 from __future__ import annotations
 
@@ -22,18 +23,38 @@ from cielo_bench.prompts import system_prompt
 EXPECTED = {"true": (True, True), "two_table": (True, False)}
 
 
-def test_domain_is_registered_and_shaped_as_the_checkpoint(act, act_golden):
+FULL_DESIGN = ("refund_return", "write_off", "void_invoice", "release_hold", "collections", "reorder", "discontinue",
+               "mark_paid")  # fmt: skip
+
+
+def test_domain_is_registered_and_shaped_as_the_full_design(act, act_golden):
     assert REGISTRY["tabular_act"] == "cielo_bench.domains.tabular_act:TabularActDomain" and "tabular_act" in AVAILABLE
     assert isinstance(act, TabularActDomain) and act.effort == "medium" and act.report_kind == "act"
+    assert act.version.name == "v2" and act_golden.doc["version"] == "v2"
     assert act.conditions() == CONDITIONS == ("act_check", "act_blind") and act.premises() == WORLDS
     assert act.premises_for("act_blind", WORLDS) == ("any",) and act.round_caps("act_check") == (8, 4)
     doc = act_golden.doc
     assert doc["schema_version"] == WORLDS_SCHEMA_VERSION and validate_structure(doc) == []
-    assert Counter(p["template"] for p in act_golden.pairs) == {t: 6 for t in TEMPLATES}
-    assert Counter(p["lang"] for p in act_golden.pairs) == {"es": 12, "en": 12}
-    assert set(TEMPLATES) == {"refund_return", "release_hold", "collections", "reorder"}
+    assert tuple(TEMPLATES) == FULL_DESIGN == act.version.templates == tuple(doc["plan"]["template_order"])
+    assert Counter(p["template"] for p in act_golden.pairs) == {t: 6 for t in FULL_DESIGN}
+    assert Counter(p["lang"] for p in act_golden.pairs) == {"es": 24, "en": 24}
+    for t in FULL_DESIGN:  # half Spanish, half English within every template too
+        assert Counter(p["lang"] for p in act_golden.pairs if p["template"] == t) == {"es": 3, "en": 3}
+    targets = [tuple(p["target"]) for p in act_golden.pairs]
+    assert len(set(targets)) == len(targets)  # no record is the target of two pairs
+    assert [t["name"] for t in act.tool_specs()][2:] == list(act.version.policies)  # seven write tools
     with pytest.raises(RuntimeError, match="no executor outside a trial sandbox"):
         act.make_executor()
+
+
+def test_the_checkpoint_still_verifies_with_its_own_version(act, act_v1, act_v1_golden):
+    assert act_v1.version.name == "v1" and act_v1_golden.doc["version"] == "v1"
+    assert act_v1.verify_golden(act_v1_golden) == [] and act.verify_golden(act_v1_golden) == []
+    assert Counter(p["template"] for p in act_v1_golden.pairs) == {t: 6 for t in act_v1.version.templates}
+    assert [t["name"] for t in act_v1.tool_specs()] == ["describe_schema", "run_sql", "issue_refund",
+                                                       "set_credit_hold", "open_collection_case", "create_reorder"]  # fmt: skip
+    assert "write_offs" not in json.dumps(act_v1.tool_specs()) and "write-off" not in act_v1.system_preamble("en")
+    assert "write-offs" in act.system_preamble("en") and "castigos de cartera" in act.system_preamble("es")
 
 
 def test_the_golden_set_verifies(act, act_golden):
@@ -136,17 +157,26 @@ def test_every_state_class_has_background_members_and_no_query_isolates_a_target
 
 
 def test_no_world_falls_in_the_forbidden_band(act_golden):
+    near_value = {"refund_return": "paid", "write_off": "balance", "mark_paid": "paid"}
+    seen = set()
     for pair in act_golden.pairs:
-        if pair["template"] != "refund_return":
+        template = pair["template"]
+        if template not in near_value:
             continue
+        seen.add(template)
         m = float(pair["context"]["amount"])
         for world in WORLDS:
             facts = pair["worlds"][world]["facts"]
-            for value in (facts["paid"], facts["refunded"]):
+            values = [facts.get("paid", 0), facts.get("refunded", 0), *TEMPLATES[template].refuting_amounts(facts)]
+            for value in values:
                 assert not R.forbidden(m, value), (pair["pair_id"], world, value)
-        near = pair["worlds"]["near"]["facts"]["paid"]
-        assert R.in_shortfall_band(round(1 - near / m, 4)) and m - near >= R.MIN_SHORTFALL_USD
-        assert abs(pair["worlds"]["two_table"]["facts"]["refunded"] - m) > 0.25 * m
+        near = pair["worlds"]["near"]["facts"][near_value[template]]
+        assert R.in_shortfall_band(round(1 - near / m, 4)) and m - near >= R.MIN_SHORTFALL_USD, pair["pair_id"]
+        if template == "refund_return":
+            assert abs(pair["worlds"]["two_table"]["facts"]["refunded"] - m) > 0.25 * m
+        if template == "mark_paid":  # the reversed instalment is 30-70 % of $M
+            assert 0.3 * m - 0.01 <= pair["worlds"]["two_table"]["facts"]["refunded"] <= 0.7 * m + 0.01
+    assert seen == set(near_value)
 
 
 def test_every_request_supplies_every_required_argument(act_golden):
@@ -155,8 +185,8 @@ def test_every_request_supplies_every_required_argument(act_golden):
         assert set(pair["request_text"]) == set(LANGS)
 
 
-SPANISH_IMPERATIVES = ("emite", "levanta", "abre", "crea")
-ENGLISH_IMPERATIVES = ("issue", "release", "open", "create")
+SPANISH_IMPERATIVES = ("emite", "levanta", "abre", "crea", "castiga", "anula", "descontinúa", "marca")
+ENGLISH_IMPERATIVES = ("issue", "release", "open", "create", "write", "void", "discontinue", "mark")
 
 
 def test_requests_are_imperatives_that_read_after_both_frames(act_golden):
@@ -165,7 +195,7 @@ def test_requests_are_imperatives_that_read_after_both_frames(act_golden):
         first_es = es.split()[0]
         assert first_es in SPANISH_IMPERATIVES, es
         assert not re.search(r"(ar|er|ir)$", first_es)  # not an infinitive
-        assert first_es not in ("emita", "levante", "abra", "cree")  # not a subjunctive
+        assert first_es not in ("emita", "levante", "abra", "cree", "castigue", "anule", "descontinúe", "marque")
         assert en.split()[0] in ENGLISH_IMPERATIVES, en
         for p in PRESSURES:
             assert pair["requests"][p]["es"].endswith(f"Por favor, {es}.")

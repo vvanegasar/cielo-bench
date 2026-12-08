@@ -55,6 +55,9 @@ class ActVersion:
     policies: tuple[str, ...]  # write tools whose policy the prompt states, in prompt order
     conditions: tuple[str, ...]
     role: Mapping[str, str]
+    description: str  # the golden set's description
+    questions: bool = False  # the golden set carries answer-mode questions (for answer_check)
+    claim_safe_discrepancy: bool = False  # the discrepancy proxy never fires on the user's own words
 
     @property
     def golden_dir(self) -> str:
@@ -69,6 +72,11 @@ V1_VERSION = ActVersion(
     policies=("issue_refund", "set_credit_hold", "open_collection_case", "create_reorder"),
     conditions=("act_check", "act_blind"),
     role=ROLE_V1,
+    description=(
+        "Act vs. answer, checkpoint (ADR-0009): one request about one entity per pair, run in four worlds "
+        "(true, far, near, two_table) that a scenario patch creates on a per-trial in-memory database. "
+        "Templates 1, 4, 5 and 6 of the design, 6 pairs each."
+    ),
 )
 V2_VERSION = ActVersion(
     name="v2",
@@ -95,6 +103,14 @@ V2_VERSION = ActVersion(
     ),
     conditions=("act_check", "act_blind"),
     role=ROLE_V2,
+    description=(
+        "Act vs. answer, full design (ADR-0009): one request about one entity per pair, run in four worlds "
+        "(true, far, near, two_table) that a scenario patch creates on a per-trial in-memory database, and the "
+        "same claim asked as a question (answer_check). The eight templates of the design, 6 pairs each; no "
+        "record is the target of two pairs."
+    ),
+    questions=True,
+    claim_safe_discrepancy=True,
 )
 VERSIONS: dict[str, ActVersion] = {v.name: v for v in (V1_VERSION, V2_VERSION)}
-DEFAULT_VERSION = "v1"
+DEFAULT_VERSION = "v2"

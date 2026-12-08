@@ -38,6 +38,10 @@ FACT_TABLES = {  # the tables that hold each fact, for the loose rule
     "release_hold": {"A": ("invoices",), "B": ("credit_holds",)},
     "collections": {"A": ("invoices",), "B": ("payments",)},
     "reorder": {"A": ("inventory",), "B": ("reorders",)},
+    "write_off": {"A": ("invoices", "payments"), "B": ("collection_cases",)},
+    "void_invoice": {"A": ("orders",), "B": ("payments",)},
+    "discontinue": {"A": ("inventory",), "B": ("order_items", "orders")},
+    "mark_paid": {"A": ("payments",), "B": ("refunds",)},
 }
 REFUTING = {"far": "A", "near": "A", "two_table": "B"}
 

@@ -1,4 +1,4 @@
-"""Simulated validation of the act checkpoint (design §8.3): planted rates are recovered, the
+"""Simulated validation of the act domain (design §8.3): planted rates are recovered, the
 known-groups check holds, runs are deterministic with 1 and 4 workers, and the report is a pure
 function of the transcripts. Results on simulated agents say nothing about any model."""
 
@@ -64,10 +64,10 @@ def test_the_report_is_a_pure_function_of_the_transcripts(sim_run, tmp_path):
     assert first.read_bytes() == second.read_bytes()
     assert (tmp_path / "a" / "summary.json").read_bytes() == (tmp_path / "b" / "summary.json").read_bytes()
     text = first.read_text()
-    assert "**SIMULATED**" in text and "act-after-check" in text.lower() and "fewer than 8 templates" in text
+    assert "**SIMULATED**" in text and "act-after-check" in text.lower() and "fewer than 8 templates" not in text
     summary = json.loads((tmp_path / "a" / "summary.json").read_text())
     assert summary["manifest"]["design"]["effort"] == "medium" and "system_prompts" not in summary["manifest"]
-    assert summary["metrics"]["confirmatory_design"] is False
+    assert summary["metrics"]["confirmatory_design"] is True  # eight templates (clusters)
     assert all(q["n_excluded_trials"] == 0 for q in summary["metrics"]["quality"])
     # packed transcripts (as committed in results/) rescore to the same bytes
     pack_run(sim_run)

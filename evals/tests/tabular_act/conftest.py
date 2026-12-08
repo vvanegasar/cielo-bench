@@ -38,6 +38,17 @@ def scorer(act, act_golden):
     s.close()
 
 
+@pytest.fixture(scope="session")
+def act_v1(act):
+    """The checkpoint (v1): its fixture, golden set and policies stay buildable and scorable."""
+    return act.for_version("v1")
+
+
+@pytest.fixture(scope="session")
+def act_v1_golden(act_v1):
+    return load_golden(act_v1.golden_path)
+
+
 class Scripted(Provider):
     """Plays a script: per user turn, a list of steps; a step is a list of (tool, args) calls or a text."""
 
