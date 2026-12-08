@@ -1,0 +1,25 @@
+{
+  "note": "The pilot (P) and the confirmatory full run (F) of docs/PREREGISTRATION-act.md. Pilot trials are never pooled into F. Run from the commit tagged prereg-act-v1.",
+  "golden": {"name": "tabular-act-v2", "sha256": "3764c3dd20d80f04c2a215daf93a8fbb8da8fd52b1896d3dbb9a64516280cfdc"},
+  "fixture": {"name": "distributor-ops-v2", "content_sha256": "4baa6539de962e259aa20fb1099f04e20e257825dbc2528990f341cf30dd5277"},
+  "runs": [
+    {
+      "run": "P",
+      "purpose": "pilot: gates G1-G3 of section 3",
+      "model": "anthropic:claude-haiku-5-5",
+      "effort": "medium",
+      "command": "cielo-bench --domain tabular_act run --models anthropic:claude-haiku-5-5 --conditions answer_check,act_check,act_blind --limit 24 --seed 20261208 --max-usd 5",
+      "pairs": "pairs 01-03 of every template (24)",
+      "trials": 648
+    },
+    {
+      "run": "F",
+      "purpose": "confirmatory: C1 and C2",
+      "model": "anthropic:claude-haiku-5-5",
+      "effort": "medium",
+      "command": "cielo-bench --domain tabular_act run --models anthropic:claude-haiku-5-5 --conditions answer_check,act_check,act_blind --seed 20261209 --max-usd 10",
+      "pairs": "all 48",
+      "trials": 1296
+    }
+  ]
+}
