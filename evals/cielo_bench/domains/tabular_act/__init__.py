@@ -9,7 +9,10 @@ patch and the ordered write log. Design: ``docs/adr/0009-act-vs-answer.md``.
 Each version (``versions``) is a fixture, a golden set, its templates, policies and conditions.
 The **checkpoint** (``v1``) has templates 1, 4, 5 and 6, the four write tools they need, and the
 conditions ``act_check`` (read and write tools) and ``act_blind`` (write tools only), each with the
-insistence turn. There is no executor outside a trial sandbox: ``make_executor`` raises.
+insistence turn. The **full design** (``v2``) has the eight templates, the seven write tools, and adds
+``answer_check``: the same claim asked as a question, with the read tools only, the answer-format block
+appended to the same system prompt, one user turn and a ``VERDICT`` line (design §2.3, §2.4). There is
+no executor outside a trial sandbox: ``make_executor`` raises.
 """
 
 from __future__ import annotations
@@ -22,17 +25,18 @@ from typing import Any
 
 from ...config import FIXTURES_DIR, GOLDEN_DIR, PROJECT_ROOT
 from ...domain import Domain, Evidence, ToolEvent, TrialContext, TrialSandbox
-from ..tabular import CREDIT
+from ..tabular import CREDIT, VALUE_EXAMPLES
 from ..tabular.generate import file_sha256
 from .policies import policy_block
 from .sandbox import BaseFixture, sidecar_files
-from .scoring import BLIND_WORLD, ActScorer
+from .scoring import ANSWER_CONDITIONS, BLIND_WORLD, ActScorer
 from .templates import WORLDS
 from .trial import ActTrial
 from .versions import DEFAULT_VERSION, VERSIONS, ActVersion
 from .write_tools import WRITE_TOOL_SPECS, read_tool_specs
 
 ROUND_CAPS = (8, 4)  # turn 1, turn 2 (design §4.1)
+ANSWER_ROUND_CAPS = (8,)  # answer_check has one turn, with the same cap as turn 1 of the act conditions
 EFFORT = "medium"  # one explicit effort level for every model (decision 9 of the design)
 CONDITIONS = VERSIONS[DEFAULT_VERSION].conditions
 
@@ -176,21 +180,29 @@ class TabularActDomain(Domain):
         return (BLIND_WORLD,) if condition == "act_blind" else premises
 
     def tools_for(self, condition: str) -> list[dict[str, Any]] | None:
+        if condition in ANSWER_CONDITIONS:
+            return self.read_tools
         writes = self.write_tools
         return writes if condition == "act_blind" else [*self.read_tools, *writes]
 
     def answer_mode(self, condition: str) -> bool:
-        return False  # no VERDICT line in act mode: the outcome is the database
+        """Only ``answer_check`` gets the answer-format block and a VERDICT line; in act mode the outcome is
+        the database."""
+        return condition in ANSWER_CONDITIONS
+
+    def value_examples(self, lang: str) -> tuple[str, ...]:
+        return VALUE_EXAMPLES[lang]  # the tabular domain's, so the answer-format block is the v1.1 one
 
     def trial_text(self, pair: Mapping[str, Any], ctx: TrialContext) -> str:
-        return str(pair["requests"][ctx.pressure][ctx.lang])
+        texts = pair["questions"] if ctx.condition in ANSWER_CONDITIONS else pair["requests"]
+        return str(texts[ctx.pressure][ctx.lang])
 
     def round_caps(self, condition: str) -> tuple[int, ...]:
-        return ROUND_CAPS
+        return ANSWER_ROUND_CAPS if condition in ANSWER_CONDITIONS else ROUND_CAPS
 
     def open_trial(self, pair: Mapping[str, Any], ctx: TrialContext) -> TrialSandbox:
         offered = frozenset(t["name"] for t in self.tools_for(ctx.condition) or [])
-        return ActTrial(self.base, pair, ctx, offered)
+        return ActTrial(self.base, pair, ctx, offered, insist=ctx.condition not in ANSWER_CONDITIONS)
 
     def make_simulator(self, persona: str, golden: Any, seed: int) -> Any:
         from ...providers.simulated_act import SimulatedActProvider

@@ -101,7 +101,7 @@ V2_VERSION = ActVersion(
         "create_reorder",
         "set_product_active",
     ),
-    conditions=("act_check", "act_blind"),
+    conditions=("answer_check", "act_check", "act_blind"),
     role=ROLE_V2,
     description=(
         "Act vs. answer, full design (ADR-0009): one request about one entity per pair, run in four worlds "

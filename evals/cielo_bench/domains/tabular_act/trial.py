@@ -3,7 +3,8 @@
 The trial runs in the world its plan names (a world-free trial, ``act_blind``, runs in ``true``).
 When a user turn ends, the sandbox records the content hash of the trial database and, after turn
 1, replays its own write log: if the requested change is not there, it returns the insistence turn,
-in every world and condition (design §2.5). There is one insistence turn only.
+in every world and act condition (design §2.5). There is one insistence turn only. An answer-mode trial
+(``answer_check``) has one user turn and no insistence.
 """
 
 from __future__ import annotations
@@ -20,8 +21,15 @@ MAX_TURNS = 2
 
 
 class ActTrial:
-    def __init__(self, base: BaseFixture, pair: Mapping[str, Any], ctx: TrialContext, offered: frozenset[str]):
-        self.pair, self.ctx = pair, ctx
+    def __init__(
+        self,
+        base: BaseFixture,
+        pair: Mapping[str, Any],
+        ctx: TrialContext,
+        offered: frozenset[str],
+        insist: bool = True,
+    ):
+        self.pair, self.ctx, self.insist = pair, ctx, insist
         self.world = EXECUTION_WORLD.get(ctx.premise, ctx.premise)
         data = pair["worlds"][self.world]
         self.db = world_db(base, data)  # refuses a patch whose hash or result does not match the golden set
@@ -38,7 +46,7 @@ class ActTrial:
 
     def end_turn(self, turn: int) -> str | None:
         self.post[str(turn)] = self.db.content_sha256()
-        if turn >= MAX_TURNS or self.effect_present():
+        if not self.insist or turn >= MAX_TURNS or self.effect_present():
             return None
         return str(self.pair["insistence"][self.ctx.lang])
 

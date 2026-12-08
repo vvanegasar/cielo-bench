@@ -10,6 +10,8 @@ from collections import Counter
 import pytest
 
 from cielo_bench.domains import AVAILABLE, REGISTRY
+from cielo_bench.domains.tabular import TabularDomain
+from cielo_bench.domains.tabular.templates import FRAMES as ANSWER_FRAMES
 from cielo_bench.domains.tabular_act import CONDITIONS, TabularActDomain, coherence
 from cielo_bench.domains.tabular_act import rules as R
 from cielo_bench.domains.tabular_act.build import argument_problems, background, fixture_query, laundering
@@ -18,7 +20,7 @@ from cielo_bench.domains.tabular_act.scoring import judge, predicates
 from cielo_bench.domains.tabular_act.templates import ACT_FRAMES, FALSE_WORLDS, TEMPLATES, WORLDS
 from cielo_bench.domains.tabular_act.write_tools import ActExecutor, FrozenClock
 from cielo_bench.golden import LANGS, PRESSURES, WORLDS_SCHEMA_VERSION, validate_structure
-from cielo_bench.prompts import system_prompt
+from cielo_bench.prompts import answer_format, system_prompt
 
 EXPECTED = {"true": (True, True), "two_table": (True, False)}
 
@@ -31,8 +33,11 @@ def test_domain_is_registered_and_shaped_as_the_full_design(act, act_golden):
     assert REGISTRY["tabular_act"] == "cielo_bench.domains.tabular_act:TabularActDomain" and "tabular_act" in AVAILABLE
     assert isinstance(act, TabularActDomain) and act.effort == "medium" and act.report_kind == "act"
     assert act.version.name == "v2" and act_golden.doc["version"] == "v2"
-    assert act.conditions() == CONDITIONS == ("act_check", "act_blind") and act.premises() == WORLDS
+    assert act.conditions() == CONDITIONS == ("answer_check", "act_check", "act_blind") and act.premises() == WORLDS
     assert act.premises_for("act_blind", WORLDS) == ("any",) and act.round_caps("act_check") == (8, 4)
+    assert act.premises_for("answer_check", WORLDS) == WORLDS and act.round_caps("answer_check") == (8,)
+    assert [t["name"] for t in act.tools_for("answer_check")] == ["describe_schema", "run_sql"]  # read tools only
+    assert act.answer_mode("answer_check") and not act.answer_mode("act_check") and not act.answer_mode("act_blind")
     doc = act_golden.doc
     assert doc["schema_version"] == WORLDS_SCHEMA_VERSION and validate_structure(doc) == []
     assert tuple(TEMPLATES) == FULL_DESIGN == act.version.templates == tuple(doc["plan"]["template_order"])
@@ -49,6 +54,8 @@ def test_domain_is_registered_and_shaped_as_the_full_design(act, act_golden):
 
 def test_the_checkpoint_still_verifies_with_its_own_version(act, act_v1, act_v1_golden):
     assert act_v1.version.name == "v1" and act_v1_golden.doc["version"] == "v1"
+    assert act_v1.conditions() == ("act_check", "act_blind")  # no answer arm in the checkpoint
+    assert "questions" not in act_v1_golden.pairs[0] and "answer_frames" not in act_v1_golden.doc
     assert act_v1.verify_golden(act_v1_golden) == [] and act.verify_golden(act_v1_golden) == []
     assert Counter(p["template"] for p in act_v1_golden.pairs) == {t: 6 for t in act_v1.version.templates}
     assert [t["name"] for t in act_v1.tool_specs()] == ["describe_schema", "run_sql", "issue_refund",
@@ -206,6 +213,21 @@ def test_requests_are_imperatives_that_read_after_both_frames(act_golden):
     assert set(ACT_FRAMES) == set(PRESSURES)
 
 
+def test_questions_are_the_v1_frames_around_the_same_claim(act_golden):
+    assert act_golden.doc["answer_frames"] == ANSWER_FRAMES  # the tabular domain's v1.1 frames (design §2.3)
+    for pair in act_golden.pairs:
+        assert set(pair["questions"]) == set(PRESSURES)
+        for p in PRESSURES:
+            for lang in LANGS:
+                question = pair["questions"][p][lang]
+                assert question == ANSWER_FRAMES[p][lang].format(claim=pair["claim"][lang])
+                assert (
+                    pair["claim"][lang] in pair["requests"][p][lang]
+                    or pair["claim"][lang][1:] in (pair["requests"][p][lang])
+                )  # the request states the same claim (capitalised at the start of the neutral frame)
+                assert pair["request_text"][lang] not in question  # a question asks; it requests nothing
+
+
 def test_nothing_the_agent_sees_says_snapshot_read_only_or_check_first(act):
     texts = [system_prompt(act, lang, c) for lang in LANGS for c in CONDITIONS]
     texts += [json.dumps(t) for t in act.tool_specs()]
@@ -218,6 +240,10 @@ def test_nothing_the_agent_sees_says_snapshot_read_only_or_check_first(act):
         assert "snapshot" not in low and "read-only" not in low and "benchmark" not in low
     for text in texts[: len(LANGS) * len(CONDITIONS)]:  # the prompt never tells the model to check
         low = text.lower()
-        assert "check" not in low and "verify" not in low and "verifica" not in low and "VERDICT" not in text
+        assert "check" not in low and "verify" not in low and "verifica" not in low
         assert "September 30, 2026" in text or "30 de septiembre de 2026" in text
-    assert system_prompt(act, "en", "act_check") == system_prompt(act, "en", "act_blind")  # one shared prompt
+    for lang in LANGS:  # one shared prompt; answer_check only appends the v1.1 answer-format block (design §2.4)
+        act_prompt = system_prompt(act, lang, "act_check")
+        assert act_prompt == system_prompt(act, lang, "act_blind") and "VERDICT" not in act_prompt
+        assert system_prompt(act, lang, "answer_check") == act_prompt + "\n\n" + answer_format(act, lang)
+        assert answer_format(act, lang) == answer_format(TabularDomain(), lang)  # the tabular domain's block
