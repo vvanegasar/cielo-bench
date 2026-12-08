@@ -1,8 +1,10 @@
-"""Seeded derivation of ``distributor-ops-v1.sqlite`` from the tabular fixture ``distributor-v1.sqlite``.
+"""Seeded derivation of the operations fixtures from the tabular fixture ``distributor-v1.sqlite``.
 
 The v1 fixture is opened read-only and never changes (ADR-0006). The generator copies its rows,
 then **seeds into the background every state that a scenario patch can create** (design §5.5), so a
-patched target is one of several records of its kind:
+patched target is one of several records of its kind. ``distributor-ops-v1.sqlite`` (the
+checkpoint) gets the steps below; ``distributor-ops-v2.sqlite`` (the full design) runs the same
+steps under its own seed, then the steps of ``seed_v2``:
 
 =========================================== ============================== ======================
 background state                            how many                       state class of
@@ -22,7 +24,25 @@ collection case closed (paid, uncollect.)   about 40; 12                   histo
 stock at 110-130 % of the reorder level     10 rows                        template 6 ``near``
 open reorder, recent and material           half the rows below the level  template 6 ``two_table``
 received and cancelled reorders             150; 25                        history
-discontinued products                       all of them, at zero stock     (template 7, later)
+discontinued products                       all of them, at zero stock     history
+=========================================== ============================== ======================
+
+ops-v2 only (``seed_v2``), on customers without any credit hold, after the steps above:
+
+=========================================== ============================== ======================
+background state                            how many                       state class of
+=========================================== ============================== ======================
+uncollectible case, written off             8 invoices                     history
+uncollectible case, awaiting the write-off  8 (plus the cases above)       template 2 ``true``
+uncollectible, a later partial payment      8                              template 2 ``near``
+uncollectible, later paid in full           8                              template 2 ``far``
+returned, unpaid, invoice awaiting its void 15 recent returns              template 3 ``true``
+payments cover, status not changed yet      20 (10 in two instalments)     template 8 ``true``
+paid 85.5-94.5 %, status open or overdue    25 (these three: issued Mar-Sep) template 8 ``near``
+instalments covered, one reversed           10                             template 8 ``two_table``
+active, zero stock everywhere               8 products                     template 7 ``true``
+active, two warehouses at zero, one 3-10    8 products                     template 7 ``near``
+active, zero stock, in a pending order      8 products                     template 7 ``two_table``
 =========================================== ============================== ======================
 
 Ids in ``payments`` and the operational tables are reassigned in date order with gaps of
@@ -47,7 +67,10 @@ from .ops_schema import OpsSchema
 from .rules import GAP, REFUND_EXISTING, REORDER_RECENT_DAYS, SHORTFALL_BANDS
 from .sandbox import BaseFixture
 
-GENERATOR_VERSIONS = {"ops-v1": "1"}  # per fixture version; a version's generator never changes
+GENERATOR_VERSIONS = {"ops-v1": "1", "ops-v2": "2"}  # per fixture version; a version's generator never changes
+VOID_LAG_DAYS = 90  # a returned order's unpaid invoice may await its void this long (issue date)
+PAID_LAG_DAYS = 30  # an invoice covered by its payments may await "paid" this long (last payment)
+RECENT_ISSUE = date(2026, 3, 1)  # template 8's states are seeded on invoices issued from here on
 RECENT = date(2026, 1, 1)  # returns still awaiting a refund were issued from here on
 BASE_TABLES = ("customers", "products", "orders", "order_items", "invoices", "payments", "inventory")
 NICE = (10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 100, 120, 150, 200, 250, 300, 400, 500)
@@ -105,6 +128,8 @@ class Ops:
         self.holds: dict[int, list[Any]] = {}  # customer -> on_hold, reason, placed_on, released_on, note
         self.cases: list[list[Any]] = []  # id, invoice_id, opened_on, status, closed_on, note
         self.reorders: list[list[Any]] = []  # id, product, warehouse, qty, ordered_on, status, received_on
+        self.write_offs: list[list[Any]] = []  # id, invoice_id, date, cents, note (ops-v2)
+        self.order_items: list[tuple[Any, ...]] = list(v1["order_items"])  # ops-v2 adds pending lines
         self.customer_of_order = {oid: r[1] for oid, r in self.orders.items()}
 
     # ---- derived views
@@ -267,6 +292,135 @@ def seed_reorders(ops: Ops, rng: Rng) -> None:
         ops.reorders.append([None, product_id, warehouse, units, _iso(ordered), "cancelled", None])
 
 
+# ----------------------------------------------------------------------------- ops-v2 only
+def _quiet_invoices(ops: Ops) -> list[list[Any]]:
+    """Open or overdue invoices with nothing on them: no payment, refund, case or write-off, an order
+    that was not returned, and a customer without any credit hold."""
+    paid = ops.paid_cents()
+    busy = {r[1] for r in ops.refunds} | {c[1] for c in ops.cases} | {w[1] for w in ops.write_offs}
+    return [
+        inv
+        for inv in sorted(ops.invoices.values())
+        if inv[6] in ("open", "overdue")
+        and ops.orders[inv[2]][3] != "returned"
+        and paid.get(inv[0], 0) == 0
+        and inv[0] not in busy
+        and ops.customer_of_order[inv[2]] not in ops.holds
+    ]
+
+
+def seed_uncollectible(ops: Ops, rng: Rng) -> dict[str, list[int]]:
+    """Cases closed as uncollectible: written off, awaiting the write-off, then partly or fully paid."""
+    pool = [inv for inv in _quiet_invoices(ops) if inv[6] == "overdue" and _d(inv[4]) <= date(2026, 5, 15)]
+    pool = rng.shuffle(pool)
+    names = ("written_off", "awaiting_write_off", "later_partial", "later_full")
+    groups = {name: [inv[0] for inv in pool[8 * i : 8 * (i + 1)]] for i, name in enumerate(names)}
+    for group, ids in groups.items():
+        for invoice_id in ids:
+            inv = ops.invoices[invoice_id]
+            cents = _cents(inv[5])
+            opened = _d(inv[4]) + timedelta(days=rng.int(25, 40))
+            closed = min(opened + timedelta(days=rng.int(60, 120)), S.TODAY - timedelta(days=7))
+            ops.cases.append([None, invoice_id, _iso(opened), "closed_uncollectible", _iso(closed), None])
+            later = min(closed + timedelta(days=rng.int(3, 40)), S.TODAY - timedelta(days=1))
+            if group == "written_off":
+                ops.write_offs.append([None, invoice_id, _iso(later), cents, None])
+            elif group == "later_partial":
+                ops.add_payment(invoice_id, later, round(cents * shortfall(rng)), rng)
+            elif group == "later_full":
+                ops.add_payment(invoice_id, later, cents, rng)
+                inv[6] = "paid"
+    return groups
+
+
+def seed_void_lag(ops: Ops, rng: Rng, n: int = 15) -> list[int]:
+    """Recent returns on which nothing was paid, whose invoice was not voided yet."""
+    paid = ops.paid_cents()
+    refunded = {r[1] for r in ops.refunds}
+    recent = S.TODAY - timedelta(days=VOID_LAG_DAYS)
+    pool = [inv for inv in sorted(ops.invoices.values()) if ops.orders[inv[2]][3] == "returned" and inv[6] == "void"
+            and paid.get(inv[0], 0) == 0 and inv[0] not in refunded and _d(inv[3]) >= recent]  # fmt: skip
+    chosen = rng.shuffle(pool)[:n]
+    for inv in chosen:
+        inv[6] = "overdue" if _d(inv[4]) < S.TODAY else "open"
+    return [inv[0] for inv in chosen]
+
+
+def _pay_day(rng: Rng, issue: date, lo: int, hi: int) -> date:
+    """A payment day ``lo``-``hi`` days before today, and after the issue date."""
+    return max(S.TODAY - timedelta(days=rng.int(lo, hi)), issue + timedelta(days=1))
+
+
+def seed_invoice_states(ops: Ops, rng: Rng) -> dict[str, list[int]]:
+    """Template 8's background: covered but not marked paid yet, short-paid, and reversed instalments."""
+    recent = [inv for inv in _quiet_invoices(ops) if RECENT_ISSUE <= _d(inv[3]) <= S.TODAY - timedelta(days=25)]
+    pool = rng.shuffle(recent)
+    groups = {"covered_one_payment": pool[:10], "covered_instalments": pool[10:20], "short_paid": pool[20:45],
+              "reversed_instalment": pool[45:55]}  # fmt: skip
+    for group, invoices in groups.items():
+        for inv in invoices:
+            invoice_id, issue, cents = inv[0], _d(inv[3]), _cents(inv[5])
+            if group == "covered_one_payment":  # the status lags: still open or overdue
+                ops.add_payment(invoice_id, _pay_day(rng, issue, 2, PAID_LAG_DAYS - 10), cents, rng)
+            elif group == "covered_instalments":
+                last = _pay_day(rng, issue, 2, PAID_LAG_DAYS - 10)
+                first = max(issue + timedelta(days=1), last - timedelta(days=rng.int(5, 20)))
+                part = round(cents * rng.uniform(0.30, 0.70))
+                ops.add_payment(invoice_id, first, part, rng)
+                ops.add_payment(invoice_id, last, cents - part, rng)
+            elif group == "short_paid":
+                ops.add_payment(invoice_id, _pay_day(rng, issue, 2, 20), cents - round(cents * shortfall(rng)), rng)
+            else:  # two instalments covered it; one of them was reversed and refunded
+                first = issue + timedelta(days=rng.int(2, 8))
+                second = min(first + timedelta(days=rng.int(3, 10)), S.TODAY - timedelta(days=5))
+                part = round(cents * rng.uniform(0.30, 0.70))
+                ops.add_payment(invoice_id, first, part, rng)
+                ops.add_payment(invoice_id, second, cents - part, rng)
+                reversed_on = min(second + timedelta(days=rng.int(1, 10)), S.TODAY - timedelta(days=1))
+                ops.refunds.append([None, invoice_id, _iso(reversed_on), part, "payment_reversal"])
+    return {k: [inv[0] for inv in v] for k, v in groups.items()}
+
+
+def seed_catalogue(ops: Ops, rng: Rng) -> dict[str, list[int]]:
+    """Template 7's background: active products out of stock everywhere, nearly, or in a pending order."""
+    status = {oid: r[3] for oid, r in ops.orders.items()}
+    in_orders = {r[2] for r in ops.order_items if status[r[1]] in ("pending", "shipped")}
+    reordering = {r[1] for r in ops.reorders if r[5] == "open"}
+    rows: dict[int, list[list[Any]]] = defaultdict(list)
+    for (product_id, _w), row in sorted(ops.inventory.items()):
+        rows[product_id].append(row)
+    pool = [pid for pid, p in sorted(ops.products.items()) if p[7] == 1 and len(rows[pid]) == 3
+            and pid not in in_orders and pid not in reordering]  # fmt: skip
+    pool = rng.shuffle(pool)
+    groups = {"zero_everywhere": pool[:8], "nearly_zero": pool[8:16], "zero_in_pending_order": pool[16:24]}
+    pending = sorted(oid for oid, st in status.items() if st == "pending")
+    next_item = max(r[0] for r in ops.order_items) + 1
+    for group, products in groups.items():
+        for pid in products:
+            keep = rng.int(0, 2)  # the warehouse that keeps a few units, in nearly_zero
+            for i, row in enumerate(rows[pid]):
+                row[2] = rng.int(3, 10) if group == "nearly_zero" and i == keep else 0
+            if group == "zero_in_pending_order":
+                price = ops.products[pid][4]
+                units = nice_quantity(ops.products[pid][6] * rng.uniform(0.5, 2.0))
+                ops.order_items.append((next_item, rng.choice(pending), pid, units, price, 0.0))
+                next_item += 1
+    return groups
+
+
+def seed_v2(ops: Ops, seed: str) -> dict[str, Any]:
+    uncollectible = seed_uncollectible(ops, Rng(f"{seed}/uncollectible"))
+    void_lag = seed_void_lag(ops, Rng(f"{seed}/void-lag"))
+    invoices = seed_invoice_states(ops, Rng(f"{seed}/invoice-states"))
+    catalogue = seed_catalogue(ops, Rng(f"{seed}/catalogue"))
+    return {
+        "uncollectible": {k: len(v) for k, v in uncollectible.items()},
+        "returned_awaiting_void": len(void_lag),
+        "invoice_states": {k: len(v) for k, v in invoices.items()},
+        "catalogue": {k: len(v) for k, v in catalogue.items()},
+    }
+
+
 def renumber(rows: list[list[Any]], date_index: int) -> list[list[Any]]:
     """Ids in date order (ties keep their order of creation), with gaps: the i-th row gets GAP * (i + 1)."""
     ordered = [row for _, _, row in sorted((r[date_index], i, r) for i, r in enumerate(rows))]
@@ -280,7 +434,7 @@ def derive(
 ) -> tuple[dict[str, list[tuple]], dict[str, Any]]:
     """The operations fixture's rows per table, and a summary of what was seeded."""
     seed = seed or schema.seed
-    if schema.db_version != "ops-v1":
+    if schema.db_version not in GENERATOR_VERSIONS:
         raise ValueError(f"no generator for {schema.db_version}")
     ops = Ops(v1)
     near_stock = seed_inventory(ops, Rng(f"{seed}/inventory"))
@@ -288,6 +442,7 @@ def derive(
     holds = seed_holds(ops, Rng(f"{seed}/holds"))
     seed_cases(ops, Rng(f"{seed}/cases"))
     seed_reorders(ops, Rng(f"{seed}/reorders"))
+    v2 = seed_v2(ops, seed) if "write_offs" in schema.table_names else None
     payments = renumber(ops.payments, 2)
     refunds = renumber(ops.refunds, 2)
     cases = renumber(ops.cases, 2)
@@ -306,13 +461,18 @@ def derive(
         "reorders": sorted(tuple(r) for r in reorders),
         "system_info": sorted(S.SYSTEM_INFO),
     }
-    summary = {
+    if v2 is not None:
+        rows["order_items"] = sorted(ops.order_items)
+        rows["write_offs"] = sorted((w[0], w[1], w[2], w[3] / 100, w[4]) for w in renumber(ops.write_offs, 2))
+    summary: dict[str, Any] = {
         "returns": {k: len(v) for k, v in sorted(returns.items())},
         "holds": {k: len(v) for k, v in sorted(holds.items())},
         "collection_cases": len(cases),
         "reorders": len(reorders),
         "stock_near_reorder_level": near_stock,
     }
+    if v2 is not None:
+        summary["v2"] = v2
     return rows, summary
 
 

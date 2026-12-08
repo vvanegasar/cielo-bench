@@ -60,3 +60,25 @@ def test_the_derivation_is_seeded_and_leaves_the_v1_fixture_alone(act):
     assert c != a
     assert act.v1_path.read_bytes() == before
     assert all(row[2] == 0 for row in a["inventory"] if row[0] in {p[0] for p in a["products"] if p[7] == 0})
+
+
+def test_the_v2_derivation_is_seeded_and_reproduces_the_committed_fixture(act, tmp_path):
+    from cielo_bench.domains.tabular_act import ops_schema as S
+    from cielo_bench.domains.tabular_act.generate_ops import generate
+
+    v1 = load_v1(act.v1_path)
+    a, summary = derive(v1, S.V2)
+    b, _ = derive(v1, S.V2)
+    assert a == b and set(a) == set(S.V2.table_names) and len(a["write_offs"]) == 8
+    assert summary["v2"]["uncollectible"] == {"written_off": 8, "awaiting_write_off": 8, "later_partial": 8,
+                                              "later_full": 8}  # fmt: skip
+    assert summary["v2"]["catalogue"] == {"zero_everywhere": 8, "nearly_zero": 8, "zero_in_pending_order": 8}
+    assert summary["v2"]["returned_awaiting_void"] >= 8
+    assert derive(v1)[0] != a and "write_offs" not in derive(v1)[0]  # the checkpoint's rows are its own
+    committed = TabularActDomain(version="v2")
+    data = generate(tmp_path / "ops.sqlite", act.v1_path, S.V2)
+    manifest = json.loads(committed.manifest_path.read_text())
+    assert data["content_sha256"] == manifest["content_sha256"] == content_sha256(committed.db_path)
+    assert manifest["db_version"] == "ops-v2" and manifest["generator_version"] == "2"
+    with pytest.raises(ValueError, match="no generator"):
+        derive(v1, S.OpsSchema("ops-v9", S.V2.tables, S.V2.business_tables))

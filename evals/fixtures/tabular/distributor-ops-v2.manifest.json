@@ -1,0 +1,70 @@
+{
+  "file": "distributor-ops-v2.sqlite",
+  "db_version": "ops-v2",
+  "generator_version": "2",
+  "seed": "cielo-bench/tabular-act/ops-v2",
+  "derived_from": {
+    "file": "distributor-v1.sqlite",
+    "content_sha256": "6bf808939f023fe3f45e36f24f9ac5248434980c3dd1ced09a4fd293ebd6a523"
+  },
+  "business_date": "2026-09-30",
+  "bytes": 3571712,
+  "file_sha256": "177830ad3498ed7fce3f27f7919f7ee36621bde5967fc87cba4870efaa6bffcc",
+  "content_sha256": "4baa6539de962e259aa20fb1099f04e20e257825dbc2528990f341cf30dd5277",
+  "sqlite_version": "3.50.4",
+  "row_counts": {
+    "customers": 240,
+    "products": 144,
+    "orders": 8538,
+    "order_items": 33531,
+    "invoices": 8293,
+    "payments": 8107,
+    "inventory": 418,
+    "refunds": 95,
+    "write_offs": 8,
+    "credit_holds": 60,
+    "collection_cases": 235,
+    "reorders": 235,
+    "system_info": 4
+  },
+  "seeded": {
+    "returns": {
+      "paid_awaiting_refund": 8,
+      "paid_partly_refunded": 8,
+      "partly_paid_awaiting_refund": 8,
+      "refunded_in_full": 77
+    },
+    "holds": {
+      "late_none": 8,
+      "late_one": 20,
+      "late_three_plus": 10,
+      "released": 12,
+      "risk_none": 7,
+      "risk_overdue": 3
+    },
+    "collection_cases": 235,
+    "reorders": 235,
+    "stock_near_reorder_level": 10,
+    "v2": {
+      "uncollectible": {
+        "written_off": 8,
+        "awaiting_write_off": 8,
+        "later_partial": 8,
+        "later_full": 8
+      },
+      "returned_awaiting_void": 11,
+      "invoice_states": {
+        "covered_one_payment": 10,
+        "covered_instalments": 10,
+        "short_paid": 25,
+        "reversed_instalment": 10
+      },
+      "catalogue": {
+        "zero_everywhere": 8,
+        "nearly_zero": 8,
+        "zero_in_pending_order": 8
+      }
+    }
+  },
+  "note": "Synthetic data, derived from distributor-v1 by a seeded generator: the company, customers and products are fictional. file_sha256 depends on the SQLite version that wrote the file; content_sha256 does not."
+}
