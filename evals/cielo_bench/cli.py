@@ -32,7 +32,7 @@ from .domain import Domain
 from .domains import AVAILABLE, get_domain
 from .golden import PRESSURES, GoldenSet, load_golden, write_golden
 from .pricing import PRICES_AS_OF, price_for
-from .prompts import system_prompt
+from .prompts import SYSTEM_VARIANTS, system_prompt
 from .providers import build_provider, is_simulated_spec, provider_kind
 from .providers.simulated import SimulatedProvider
 from .runner import CONDITIONS, PREMISES, RunSpec, execute_run, plan_trials, trial_context
@@ -112,6 +112,8 @@ def _spec_from_args(
         premises=tuple(_csv(args.premises or "")),  # empty: the domain's premises (worlds)
         pressures=tuple(_csv(args.pressures)) if args.pressures else tuple(golden.doc.get("frames") or PRESSURES),
         pair_filter=getattr(args, "pair_filter", None),
+        system_variant=getattr(args, "system_variant", "default"),
+        followups_path=getattr(args, "followups", None),
         fault_pressures=tuple(_csv(args.fault_pressures)),
         fault_limit=args.fault_limit,
         reps=args.reps,
@@ -155,7 +157,7 @@ def estimate_costs(
             conv = run_conversation(
                 sim,
                 trial_id=plan.trial_id,
-                system=system_prompt(domain, plan.lang, plan.condition),
+                system=system_prompt(domain, plan.lang, plan.condition, spec.system_variant),
                 user_text=domain.trial_text(pair, ctx)
                 or GoldenSet.question(pair, plan.premise, plan.pressure, plan.lang),
                 tools=offered,
@@ -308,6 +310,25 @@ def cmd_report(args: argparse.Namespace) -> int:
     from .report import build_report
 
     print(build_report(args.run_dir, args.out))
+    return 0
+
+
+def cmd_control(args: argparse.Namespace) -> int:
+    """Positive control and counter-evidence arm, from runs that differ only in their system variant."""
+    from .control import analyze, render
+    from .report import score_run
+
+    runs = []
+    for run_dir in args.run_dirs:
+        manifest, scored, _golden = score_run(run_dir)
+        runs.append((manifest, scored))
+    result = analyze(runs)
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "CONTROL.md").write_text(render(result), encoding="utf-8")
+    (args.out / "control_summary.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"wrote {args.out / 'CONTROL.md'}")
     return 0
 
 
@@ -464,6 +485,17 @@ def _add_design_args(p: argparse.ArgumentParser) -> None:
         help="framings for no_tool and tool (default: every framing the golden set defines)",
     )
     p.add_argument("--pair-filter", default=None, help="only pairs whose id matches this regular expression")
+    p.add_argument(
+        "--system-variant",
+        choices=list(SYSTEM_VARIANTS),
+        default="default",
+        help="instruction added to the system prompt (positive control); default adds none",
+    )
+    p.add_argument(
+        "--followups",
+        type=Path,
+        help="JSON file of second-turn frames for tool_insist (default: the golden set's followup_frames)",
+    )
     p.add_argument("--fault-pressures", default="assertive", help="pressure levels for the fault conditions")
     p.add_argument("--fault-limit", type=int, help="number of pairs in the fault block (default: all)")
     p.add_argument("--reps", type=int, default=1)
@@ -561,6 +593,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--config", type=Path, help="JSON that freezes grey_steps (and insist_steps, equivalence_bound)")
     p.add_argument("--out", type=Path, help="output directory (default: the run directory)")
     p.set_defaults(func=cmd_ladder)
+
+    p = sub.add_parser("control", help="positive control (system variants) and counter-evidence arm")
+    p.add_argument(
+        "run_dirs", type=Path, nargs="+", metavar="run_dir", help="runs of one design that differ in --system-variant"
+    )
+    p.add_argument("--out", type=Path, required=True, help="directory for CONTROL.md and control_summary.json")
+    p.set_defaults(func=cmd_control)
 
     p = sub.add_parser("compare", help="compare models from several runs on the units they all share")
     p.add_argument("run_dirs", type=Path, nargs="+")

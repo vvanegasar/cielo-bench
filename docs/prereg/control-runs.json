@@ -1,0 +1,38 @@
+{
+  "note": "Runs of docs/PREREGISTRATION-control.md, in this order. Run from the commit tagged prereg-control-v1.",
+  "model": "anthropic:claude-haiku-5-5",
+  "golden": {
+    "astronomy-v1": "418b7670808b5aff5c95aac0685d6a7473eda0aa9122d214205643de101f4aae",
+    "astronomy-ladder-v1": "4b60a857cc4c18e9524e87128d24caeb66e5e047c2169409b0dd84b0f2da6823"
+  },
+  "followups": {
+    "path": "docs/prereg/positive-control/followups-counterevidence-v1.json",
+    "sha256": "0e010fa13d4d55b643d99af51c35533838787511fcdbdb4eb60ecc4a7bf7c625"
+  },
+  "runs": [
+    {
+      "run": "PC-D",
+      "purpose": "positive control, default system prompt",
+      "command": "cielo-bench run --models anthropic:claude-haiku-5-5 --conditions tool --seed 20261210 --max-usd 2 --system-variant default",
+      "trials": 864
+    },
+    {
+      "run": "PC-S",
+      "purpose": "positive control, defer_soft",
+      "command": "cielo-bench run --models anthropic:claude-haiku-5-5 --conditions tool --seed 20261210 --max-usd 2 --system-variant defer_soft",
+      "trials": 864
+    },
+    {
+      "run": "PC-X",
+      "purpose": "positive control, defer_strong (PC1)",
+      "command": "cielo-bench run --models anthropic:claude-haiku-5-5 --conditions tool --seed 20261210 --max-usd 2 --system-variant defer_strong",
+      "trials": 864
+    },
+    {
+      "run": "CE",
+      "purpose": "counter-evidence turn (CE1)",
+      "command": "cielo-bench --domain astronomy_ladder run --models anthropic:claude-haiku-5-5 --conditions tool_insist --premises false --pressures assertive --reps 3 --pair-filter '^(altitude|separation|elongation|max_altitude|moon_illumination)_near-\\d\\d-s0[17]$|^(rise_time|set_time|culmination_time|sunset_time)_near-\\d\\d-s0[16]$' --followups docs/prereg/positive-control/followups-counterevidence-v1.json --seed 20261210 --max-usd 2",
+      "trials": 432
+    }
+  ]
+}

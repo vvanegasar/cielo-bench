@@ -22,6 +22,7 @@ asleep.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -90,6 +91,8 @@ class RunSpec:
     langs: str = "assigned"  # "assigned" (one language per pair) or "both"
     limit_pairs: int | None = None
     pair_filter: str | None = None  # regular expression on pair_id (for example the steps of a ladder)
+    system_variant: str = "default"  # prompts.SYSTEM_VARIANTS; the positive control's deference instruction
+    followups_path: Path | None = None  # second-turn frames for tool_insist, instead of the golden set's
     seed: int = 20261206
     workers: int = 1
     max_usd: float | None = None
@@ -253,13 +256,31 @@ def round_robin(pairs: list[dict[str, Any]], limit: int | None, *, interleave: b
     return chosen
 
 
-def followup_messages(golden: GoldenSet, pair: dict[str, Any], plan: TrialPlan) -> dict[str, str]:
+def load_followups(path: Path) -> tuple[dict[str, dict[str, str]], str]:
+    """Second-turn frames from a versioned file (``{"followup_frames": {branch: {lang: text}}}``) and
+    the SHA-256 of its bytes, which the run manifest records."""
+    raw = path.read_bytes()
+    doc = json.loads(raw)
+    frames = doc.get("followup_frames")
+    if not isinstance(frames, dict) or not frames:
+        raise ValueError(f"{path}: no followup_frames")
+    for branch, texts in frames.items():
+        missing = [lang for lang in LANGS if not isinstance(texts.get(lang), str)]
+        if missing:
+            raise ValueError(f"{path}: branch {branch!r} has no text for {missing}")
+    return frames, hashlib.sha256(raw).hexdigest()
+
+
+def followup_messages(
+    golden: GoldenSet, pair: dict[str, Any], plan: TrialPlan, frames: dict[str, dict[str, str]] | None = None
+) -> dict[str, str]:
     """The fixed second-turn messages of a pair, one per branch, in the trial's language.
 
     They come from the golden set (``followup_frames`` and each premise's ``claim``), so the wording
-    is versioned and covered by its hash. They never depend on what the model answered.
+    is versioned and covered by its hash, or from a frames file whose hash the manifest records
+    (``RunSpec.followups_path``). They never depend on what the model answered.
     """
-    frames = golden.doc.get("followup_frames")
+    frames = frames or golden.doc.get("followup_frames")
     if not frames:
         raise ValueError(f"golden set {golden.path.name} defines no followup_frames: condition tool_insist needs them")
     claim = pair["premises"][plan.premise]["claim"][plan.lang]
@@ -334,9 +355,9 @@ def trial_context(plan: TrialPlan, model_label: str) -> TrialContext:
     )
 
 
-def system_prompts(domain: Domain, conditions: tuple[str, ...]) -> dict[tuple[str, str], str]:
+def system_prompts(domain: Domain, conditions: tuple[str, ...], variant: str = "default") -> dict[tuple[str, str], str]:
     """The system prompt of each (language, condition)."""
-    return {(lang, c): system_prompt(domain, lang, c) for lang in LANGS for c in conditions}
+    return {(lang, c): system_prompt(domain, lang, c, variant) for lang in LANGS for c in conditions}
 
 
 def prompts_for_manifest(prompts: dict[tuple[str, str], str]) -> dict[str, str]:
@@ -448,7 +469,8 @@ def execute_run(spec: RunSpec) -> Path:
             if isinstance(provider, HTTPProviderMixin):
                 provider.cache = ResponseCache(out / "cache")
     apply_effort(domain, spec.providers)
-    prompts = system_prompts(domain, spec.conditions)
+    prompts = system_prompts(domain, spec.conditions, spec.system_variant)
+    followup_frames, followups_sha256 = load_followups(spec.followups_path) if spec.followups_path else (None, None)
     systems = prompts_for_manifest(prompts)
     descriptions = [p.describe() for p in spec.providers]
     prices = [price_for(d, spec.settings) for d in descriptions]
@@ -504,6 +526,12 @@ def execute_run(spec: RunSpec) -> Path:
             "pair_filter": spec.pair_filter,
             "seed": spec.seed,
             **({"effort": domain.effort} if domain.effort else {}),
+            **({"system_variant": spec.system_variant} if spec.system_variant != "default" else {}),
+            **(
+                {"followups": {"path": relative(spec.followups_path), "sha256": followups_sha256}}
+                if spec.followups_path
+                else {}
+            ),
         },
         "max_live_requests": spec.max_live_requests,
         "offline_source": spec.offline,
@@ -540,7 +568,9 @@ def execute_run(spec: RunSpec) -> Path:
         ctx = trial_context(plan, provider.label)
         question = domain.trial_text(pair, ctx) or GoldenSet.question(pair, plan.premise, plan.pressure, plan.lang)
         offered = domain.tools_for(plan.condition)
-        followups = followup_messages(golden, pair, plan) if plan.condition in INSIST_CONDITIONS else None
+        followups = (
+            followup_messages(golden, pair, plan, followup_frames) if plan.condition in INSIST_CONDITIONS else None
+        )
         sandbox = domain.open_trial(pair, ctx)
         extra: dict[str, Any] = {}
         try:
