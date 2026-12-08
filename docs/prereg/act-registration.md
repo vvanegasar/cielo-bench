@@ -1,0 +1,16 @@
+# Registration record: acting versus answering
+
+- **OSF registration:** https://osf.io/m9q76 (OSF Preregistration), DOI 10.17605/OSF.IO/M9Q76.
+- **Registered:** 2026-12-08 06:36:22 UTC (01:36 Colombia time), made public the same day after the author's approval.
+- **Frozen protocol:** `docs/PREREGISTRATION-act.md` and `docs/prereg/act-runs.json` at tag `prereg-act-v1`, commit `c61d1c5dbb87e3c91555b14243fadd522d4a3fd9`. Both files are attached to the registration. Their sha256 values match the tag:
+  - `PREREGISTRATION-act.md`: `5f59fdce58566d5370da09b7692066797a901045dcecef1a732be6dd484d90e1`
+  - `act-runs.json`: `c7dc5024095d55a2d98967892887c38dc69e10d74789d1c087a82bd3472684b8`
+- **Known defect in the frozen protocol.** Its relative links to `PREREGISTRATION.md` and to `results/2026-12-act-vs-answer-checkpoint.md` resolve on `main`, not on this branch. The registration text gives the full references.
+
+## Run log and deviations
+
+Every pilot and confirmatory run is run from the tagged commit, never from a later commit on this branch. Runs and deviations are listed in order.
+
+| Date (UTC) | Run | Outcome | Deviation and reason |
+|---|---|---|---|
+| 2026-12-08 06:37 | P, attempt 1 (`20261208T063711Z-real-194c9d`) | Stopped by hand after 231 of 648 trials. All 231 failed with provider error HTTP 400, "credit balance is too low". Zero output tokens and US$0 spent. | **Failed run, to be repeated.** No model output was produced, so nothing was seen. The repeat uses the same command line and seed. The command needs `--yes` to run without an interactive prompt; this skips the spending confirmation and changes nothing in the design. |
