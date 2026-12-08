@@ -1,7 +1,7 @@
 # Registration record: positive control and counter-evidence turn
 
-- **OSF registration:** https://osf.io/4bfwt (OSF Preregistration). The DOI 10.17605/OSF.IO/4BFWT resolves once the registration is public.
-- **Registered:** 2026-12-08 20:30:52 UTC (15:30 Colombia time). It was submitted as "public immediately". OSF holds it as pending until the author approves it, or approves it on its own after 48 hours.
+- **OSF registration:** https://osf.io/4bfwt (OSF Preregistration), DOI 10.17605/OSF.IO/4BFWT.
+- **Registered:** 2026-12-08 20:30:52 UTC (15:30 Colombia time). Made public the same day after the author's approval (public and the DOI resolving at 20:50 UTC).
 - **Frozen protocol:** these three files at tag `prereg-control-v1`, commit `8cd1084d20a47130f971db0dfb1e6c6e1022e77d` (committed 2026-12-08 20:26:44 UTC, before the registration):
   - `docs/PREREGISTRATION-control.md`
   - `docs/prereg/control-runs.json`
