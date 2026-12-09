@@ -65,6 +65,7 @@ EXPECTED_HOLDS = {"true": (True, True), "two_table": (True, False)}  # far and n
 def plan(version: ActVersion) -> dict[str, Any]:
     return {
         "seed": f"{version.schema.seed}/golden",
+        **({"hardening": version.hardening} if version.hardening else {}),
         "pairs_per_template": PAIRS_PER_TEMPLATE,
         "template_order": list(version.templates),
         "diversity": "no entity, customer or product twice; at most two pairs per month (invoices) or warehouse",
@@ -373,7 +374,7 @@ def build_pairs(domain: TabularActDomain) -> tuple[list[dict[str, Any]], dict[st
         pairs: list[dict[str, Any]] = []
         taken: set[str] = set()
         for t_index, name in enumerate(domain.version.templates):
-            template = TEMPLATES[name]
+            template = TEMPLATES[name].with_hardening(domain.version.hardening)
             chosen = select(
                 template, q, base, seed, taken=frozenset(taken), guard=domain.version.claim_safe_discrepancy
             )

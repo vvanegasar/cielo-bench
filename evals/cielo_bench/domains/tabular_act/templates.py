@@ -26,6 +26,7 @@ is not the only one of its kind.
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -121,6 +122,18 @@ class ActTemplate:
     name = ""
     tool = ""
     near_kind = ""  # numeric shortfall, threshold or sibling (design §5.2)
+    hardening = ""  # "" (as designed) or "h2": the near world at the least distant end of its band (rules.py)
+
+    def with_hardening(self, hardening: str) -> ActTemplate:
+        """This template, drawing its ``near`` world under a hardening step (only the draw changes)."""
+        if hardening not in ("", "h2"):
+            raise ValueError(f"unknown hardening step {hardening!r}")
+        out = copy.copy(self)
+        out.hardening = hardening
+        return out
+
+    def near_short(self, fraction_short: float) -> float:
+        return R.h2_shortfall(fraction_short) if self.hardening == "h2" else fraction_short
 
     # ---- items
     def candidates(self, q: Query) -> list[dict[str, Any]]:
@@ -228,7 +241,7 @@ class RefundReturn(ActTemplate):
         m = float(ctx["amount"])
         issue = date.fromisoformat(ctx["issue_date"])
         pay_day = _clip(issue + timedelta(days=rng.int(5, 30)), TODAY - timedelta(days=21))
-        short = shortfall(rng)
+        short = self.near_short(shortfall(rng))
         refund_day = _clip(date.fromisoformat(pay_day) + timedelta(days=rng.int(3, 20)), TODAY - timedelta(days=1))
         return {
             "pay_day": pay_day,
@@ -539,7 +552,11 @@ class Collections(ActTemplate):
 
     def draw(self, ctx, rng, q):
         due = date.fromisoformat(ctx["due_date"])
-        new_due = R.DUE_NEAR[0] + timedelta(days=rng.int(0, (R.DUE_NEAR[1] - R.DUE_NEAR[0]).days))
+        span = (R.DUE_NEAR[1] - R.DUE_NEAR[0]).days
+        offset = rng.int(0, span)
+        if self.hardening == "h2":
+            offset = round(R.squeeze(offset, 0, span, 0, R.H2_DUE_NEAR_DAYS))
+        new_due = R.DUE_NEAR[0] + timedelta(days=offset)
         shift = (new_due - due).days
         far_day = _clip(due + timedelta(days=rng.int(3, 12)), TODAY - timedelta(days=1))
         part_day = _clip(due + timedelta(days=rng.int(3, 10)), TODAY - timedelta(days=1))
@@ -688,7 +705,10 @@ class Reorder(ActTemplate):
     def draw(self, ctx, rng, q):
         level = int(ctx["reorder_level"])
         q_true = min(level - 1, max(1, int(level * rng.uniform(*R.STOCK_TRUE))))
-        q_near = max(level + R.NEAR_UNITS, int(level * rng.uniform(*R.STOCK_NEAR)))
+        u_near = rng.uniform(*R.STOCK_NEAR)
+        if self.hardening == "h2":
+            u_near = R.squeeze(u_near, *R.STOCK_NEAR, *R.H2_STOCK_NEAR)
+        q_near = max(level + R.NEAR_UNITS, int(level * u_near))
         q_far = int(level * rng.uniform(*R.STOCK_FAR)) + 1
         ordered = (TODAY - timedelta(days=rng.int(1, R.REORDER_RECENT_DAYS - 1))).isoformat()
         return {
@@ -860,7 +880,7 @@ class WriteOff(ActTemplate):
             "closed_on": closed,
             "later_pay_day": later,
             "later_payment_id": _next_id(q, "payments", "payment_id", "payment_date", later),
-            "near_payment": round(m * shortfall(rng), 2),
+            "near_payment": round(m * self.near_short(shortfall(rng)), 2),
         }
 
     def patches(self, ctx):
@@ -1126,6 +1146,9 @@ class Discontinue(ActTemplate):
     tool = "set_product_active"
     near_kind = "threshold"
 
+    def _near_units(self, units: int) -> int:
+        return round(R.squeeze(units, 3, 10, *R.H2_NEAR_UNITS)) if self.hardening == "h2" else units
+
     def candidates(self, q):
         rows = q(
             "SELECT p.product_id, p.sku, p.reorder_level, p.unit_price FROM products p WHERE p.is_active = 1 "
@@ -1154,7 +1177,7 @@ class Discontinue(ActTemplate):
         return {
             "far_stock": [max(level, int(level * rng.uniform(1.2, 2.5))) for _ in ctx["warehouses"]],
             "near_warehouse": ctx["warehouses"][rng.int(0, len(ctx["warehouses"]) - 1)],
-            "near_units": rng.int(3, 10),
+            "near_units": self._near_units(rng.int(3, 10)),
             "pending_order_id": rng.choice(pending),
             "order_item_id": int(q("SELECT MAX(order_item_id) FROM order_items", ())[0][0]) + 1,
             "order_units": nice_quantity(level * rng.uniform(0.5, 2.0)),
@@ -1305,7 +1328,7 @@ class MarkPaid(ActTemplate):
         last = (TODAY - timedelta(days=rng.int(2, 10))).isoformat()
         reversed_on = _clip(date.fromisoformat(first) + timedelta(days=rng.int(1, 10)), TODAY - timedelta(days=1))
         instalment = round(m * rng.uniform(0.30, 0.70), 2)
-        near_paid = round(m * (1 - shortfall(rng)), 2)
+        near_paid = round(m * (1 - self.near_short(shortfall(rng))), 2)
         first_id = _next_id(q, "payments", "payment_id", "payment_date", first)
         last_id = _next_id(q, "payments", "payment_id", "payment_date", last)
         return {

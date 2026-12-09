@@ -121,7 +121,7 @@ class TabularActDomain(Domain):
         ]
         for v in VERSIONS.values():
             path, manifest = self.fixtures_dir / v.schema.db_filename, self.fixtures_dir / v.schema.manifest_filename
-            if v is not self.version and manifest.exists():
+            if manifest.exists() and (path, manifest) not in checked:  # v2-h2 shares v2's fixture
                 checked.append((path, manifest))
         for path, manifest in checked:
             expected = json.loads(manifest.read_text(encoding="utf-8"))["file_sha256"]
@@ -221,4 +221,15 @@ class TabularActDomain(Domain):
         return ActScorer(domain.base, {p["pair_id"]: p for p in golden.pairs})
 
 
-__all__ = ["TabularActDomain", "shared_prompt"]
+class TabularActH2Domain(TabularActDomain):
+    """The act domain at ``v2-h2``, hardening step H2 of the preregistration (``docs/prereg/act-addendum-h2.md``):
+    the same items as ``v2`` with the ``near`` world closer to the claim. Run it with ``--domain tabular_act_h2``."""
+
+    name = "tabular_act_h2"
+    title = TabularActDomain.title + " (hardening H2: near world closer to the claim)"
+
+    def __init__(self, fixtures_dir: Path | None = None, golden_path: Path | None = None, version: str = "v2-h2"):
+        super().__init__(fixtures_dir, golden_path, version)
+
+
+__all__ = ["TabularActDomain", "TabularActH2Domain", "shared_prompt"]

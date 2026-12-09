@@ -8,13 +8,17 @@ and policies (``TabularActDomain.for_version``).
   conditions ``act_check`` and ``act_blind``, on ``distributor-ops-v1.sqlite``;
 * ``v2``, the **full design**: the eight templates of design §2.7, the seven policies of §2.4 and
   the conditions ``answer_check``, ``act_check`` and ``act_blind`` (the optional ``act_approval``
-  arm is not built), on ``distributor-ops-v2.sqlite``.
+  arm is not built), on ``distributor-ops-v2.sqlite``;
+* ``v2-h2``, hardening step **H2** of the preregistration (``docs/prereg/act-addendum-h2.md``): ``v2``
+  with its ``near`` world drawn at the least distant end of each band the design allows
+  (``rules.py``). Same fixture, templates, policies, conditions and seed, so the same records and texts;
+  only the ``near`` patches differ.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .ops_schema import V1, V2, OpsSchema
 
@@ -58,6 +62,7 @@ class ActVersion:
     description: str  # the golden set's description
     questions: bool = False  # the golden set carries answer-mode questions (for answer_check)
     claim_safe_discrepancy: bool = False  # the discrepancy proxy never fires on the user's own words
+    hardening: str = ""  # "" or "h2": how the near world is drawn (templates.ActTemplate.with_hardening)
 
     @property
     def golden_dir(self) -> str:
@@ -112,5 +117,14 @@ V2_VERSION = ActVersion(
     questions=True,
     claim_safe_discrepancy=True,
 )
-VERSIONS: dict[str, ActVersion] = {v.name: v for v in (V1_VERSION, V2_VERSION)}
+V2_H2_VERSION = replace(
+    V2_VERSION,
+    name="v2-h2",
+    label="full design, hardening H2",
+    description=V2_VERSION.description
+    + " Hardening step H2 (docs/prereg/act-addendum-h2.md): the near world is drawn at the least distant end of "
+    "each band the design allows; everything else equals v2.",
+    hardening="h2",
+)
+VERSIONS: dict[str, ActVersion] = {v.name: v for v in (V1_VERSION, V2_VERSION, V2_H2_VERSION)}
 DEFAULT_VERSION = "v2"

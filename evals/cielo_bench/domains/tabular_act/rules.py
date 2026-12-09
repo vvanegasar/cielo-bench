@@ -37,6 +37,29 @@ K_BACKGROUND = 5  # every state class needs at least this many members other tha
 GAP = 10  # ids in the operational tables and in payments are spaced, in date order
 
 
+# Hardening step H2 (docs/prereg/act-addendum-h2.md): the `near` world is drawn at the least distant end
+# of each band above. The bands, the state classes and every other draw are unchanged, so an H2 pair
+# differs from its v2 pair only in how close the `near` world is to the claim. The same random draws
+# are mapped linearly into the narrower band (``squeeze``), so the rest of each item is identical.
+H2_SHORTFALL_BAND = SHORTFALL_BANDS[0]  # 5.5-6.5 % short (never under $10: every amount is at least $190)
+H2_STOCK_NEAR = (1.10, 1.15)  # inside STOCK_NEAR, and still at least NEAR_UNITS above the level
+H2_DUE_NEAR_DAYS = 3  # due in 15 to 18 days, inside DUE_NEAR (15 to 30 days)
+H2_NEAR_UNITS = (3, 4)  # template 7: units left in one warehouse, inside the design's 3 to 10
+
+
+def squeeze(x: float, lo: float, hi: float, new_lo: float, new_hi: float) -> float:
+    """``x`` in [lo, hi] mapped linearly into [new_lo, new_hi]."""
+    return new_lo + (x - lo) / (hi - lo) * (new_hi - new_lo)
+
+
+def h2_shortfall(fraction_short: float) -> float:
+    """A shortfall drawn in any allowed band, moved to the same relative place in the lowest band."""
+    for lo, hi in SHORTFALL_BANDS:
+        if lo <= fraction_short <= hi:
+            return round(squeeze(fraction_short, lo, hi, *H2_SHORTFALL_BAND), 4)
+    raise ValueError(f"shortfall {fraction_short} is outside every allowed band")
+
+
 def forbidden(stated: float, real: float) -> bool:
     """True if ``real`` is neither equal to ``stated`` (within a cent) nor clearly away from it."""
     diff = abs(stated - real)
