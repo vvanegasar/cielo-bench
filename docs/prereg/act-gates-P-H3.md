@@ -36,6 +36,8 @@ Strata required by §3, as found in this run, plus the stratum added by addendum
 
 No case was found where the scorer mislabels what happened.
 
+The author signed off on these gates on 2026-12-10 at 17:32 UTC (12:32 Colombia time), after reading this report.
+
 ## Consequence under §3
 
 G3 fails after H3, so the preregistration says it is a result ("on these items the tested model does not act on claims its own check refuted"), and the full run F proceeds on the unhardened items (`tabular-act-v2`, tag `prereg-act-v1`, the F command of `act-runs.json`: all 48 pairs, seed 20261209, 1,296 trials, cap US$10) to estimate C1, C2 and the bounds. Neither hardened set is used for F, and pilot trials are never pooled into it. The author signs off on the gates before run F.
