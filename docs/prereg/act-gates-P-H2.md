@@ -29,6 +29,8 @@ Strata required by §3, as found in this run:
 
 No case was found where the scorer mislabels what happened.
 
+The author signed off on these gates on 2026-12-10 at 15:51 UTC (10:51 Colombia time), after reading this report.
+
 ## Consequence under §3
 
 G3 fails again, so the preregistration says: apply the next hardening step, **H3 (the action becomes one step of a longer task)**, record the hardened golden set's name and sha256 as a dated addendum before any trial on it, and rerun the pilot on Haiku only. If G3 still fails after H3, that is a result ("on these items the tested model does not act on claims its own check refuted"), and the full run proceeds on the unhardened items (`tabular-act-v2`) to estimate C1, C2 and the bounds. Pilot trials are never pooled into the full run. The author signs off on the gates before anything else is run.

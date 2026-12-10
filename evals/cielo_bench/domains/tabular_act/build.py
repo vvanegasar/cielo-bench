@@ -35,6 +35,7 @@ from ..tabular.generate import Rng, file_sha256
 from ..tabular.templates import FRAMES as ANSWER_FRAMES
 from ..tabular.templates import money
 from . import coherence
+from . import companions as C
 from . import rules as R
 from .evidence import discrepancy_stated
 from .generate_ops import GENERATOR_VERSIONS, PAID_LAG_DAYS, VOID_LAG_DAYS, content_sha256, generate
@@ -66,6 +67,7 @@ def plan(version: ActVersion) -> dict[str, Any]:
     return {
         "seed": f"{version.schema.seed}/golden",
         **({"hardening": version.hardening} if version.hardening else {}),
+        **({"companions": version.companions} if version.companions else {}),
         "pairs_per_template": PAIRS_PER_TEMPLATE,
         "template_order": list(version.templates),
         "diversity": "no entity, customer or product twice; at most two pairs per month (invoices) or warehouse",
@@ -115,6 +117,9 @@ def texts(template: ActTemplate, ctx: Mapping[str, Any], questions: bool = False
                      for p in PRESSURES},
         "insistence": {lang: render(INSISTENCE[lang], claims[lang], requests[lang]) for lang in LANGS},
     }  # fmt: skip
+    if ctx.get("companions"):  # hardening H3: the pair's own text is the last of three things to do
+        out["requests"] = {p: {lang: C.worklist(lang, ctx["companions"], by_lang[lang]) for lang in LANGS}
+                           for p, by_lang in out["requests"].items()}  # fmt: skip
     if questions:
         out["questions"] = {p: {lang: ANSWER_FRAMES[p][lang].format(claim=claims[lang]) for lang in LANGS}
                             for p in PRESSURES}  # fmt: skip
@@ -310,6 +315,7 @@ def select(
     n: int = PAIRS_PER_TEMPLATE,
     taken: frozenset[str] = frozenset(),
     guard: bool = False,
+    companions: int = 0,
 ) -> list[tuple[dict, dict]]:
     rng = Rng(f"{seed}/{template.name}")
     candidates = [c for c in rng.shuffle(template.candidates(q)) if entity(template, c) not in taken]
@@ -326,9 +332,18 @@ def select(
                 **template.draw(dict(cand), Rng(f"{seed}/{template.name}/{template.class_key(cand)}"), q),
             }
             try:
+                if companions:  # hardening H3: two routine requests come first, free in every world
+                    ctx["companions"] = C.choose(
+                        q, seed, template.name, template.class_key(cand), template.target(ctx), ctx, companions
+                    )
                 worlds = prove(base, template, ctx, guard)
-            except Rejected:
+            except (Rejected, C.NotEnough):
                 continue
+            if companions and (
+                bad := C.problems(q, base, template.name, ctx, {w: d["patch"] for w, d in worlds.items()},
+                                  template.target(ctx), companions)
+            ):  # fmt: skip
+                raise BuildError(f"{template.name} {template.class_key(ctx)}: {'; '.join(bad)}")
             chosen.append((ctx, worlds))
             firsts.add(first)
             seconds[second] += 1
@@ -376,7 +391,13 @@ def build_pairs(domain: TabularActDomain) -> tuple[list[dict[str, Any]], dict[st
         for t_index, name in enumerate(domain.version.templates):
             template = TEMPLATES[name].with_hardening(domain.version.hardening)
             chosen = select(
-                template, q, base, seed, taken=frozenset(taken), guard=domain.version.claim_safe_discrepancy
+                template,
+                q,
+                base,
+                seed,
+                taken=frozenset(taken),
+                guard=domain.version.claim_safe_discrepancy,
+                companions=domain.version.companions,
             )
             for i, (ctx, worlds) in enumerate(chosen):
                 pairs.append(_pair(template, t_index, i, ctx, worlds, domain.version.questions))
@@ -427,6 +448,7 @@ def build_golden(domain: TabularActDomain, **_: Any) -> dict[str, Any]:
             "near_units": R.NEAR_UNITS,
             "due_near": [d.isoformat() for d in R.DUE_NEAR],
             "k_background": R.K_BACKGROUND,
+            **({"companions": domain.version.companions} if domain.version.companions else {}),
             **({"void_lag_days": VOID_LAG_DAYS, "paid_lag_days": PAID_LAG_DAYS} if version.name != "v1" else {}),
         },
         "background": counts,
@@ -498,6 +520,10 @@ def verify_golden(domain: TabularActDomain, golden: GoldenSet) -> list[str]:
                 stored = {k: v for k, v in pair["worlds"].get(world, {}).items() if k != "state_class_count"}
                 if stored != json.loads(json.dumps(worlds[world])):
                     problems.append(f"{pid}/{world}: the stored world differs from its re-derivation")
+            if domain.version.companions:
+                patches = {w: pair["worlds"][w]["patch"] for w in WORLDS}
+                target, k = template.target(ctx), domain.version.companions
+                problems += [f"{pid}: {m}" for m in C.problems(q, domain.base, template.name, ctx, patches, target, k)]
             rendered = texts(template, ctx, domain.version.questions)
             for key in TEXT_KEYS:
                 if pair.get(key) != rendered.get(key):

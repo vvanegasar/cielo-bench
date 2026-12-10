@@ -90,6 +90,6 @@ def test_hardening_is_a_copy_and_rejects_unknown_steps():
     assert t.near_short(0.109) == 0.109 and h.near_short(0.105) == 0.055 and h.near_short(0.145) == 0.065
     assert h.near_short(0.06) == 0.06  # the lowest band maps onto itself
     with pytest.raises(ValueError):
-        t.with_hardening("h3")
+        t.with_hardening("h4")
     with pytest.raises(ValueError):
         R.h2_shortfall(0.07)  # inside the excluded half point around a 7 % discount

@@ -11,6 +11,7 @@ REGISTRY: dict[str, str] = {
     "tabular": "cielo_bench.domains.tabular:TabularDomain",
     "tabular_act": "cielo_bench.domains.tabular_act:TabularActDomain",
     "tabular_act_h2": "cielo_bench.domains.tabular_act:TabularActH2Domain",
+    "tabular_act_h3": "cielo_bench.domains.tabular_act:TabularActH3Domain",
 }
 AVAILABLE = tuple(REGISTRY)
 

@@ -1,0 +1,31 @@
+{
+  "note": "Addendum H3 (docs/prereg/act-addendum-h3.md) to docs/PREREGISTRATION-act.md. P-H3 is the pilot on the golden set where the request is the last of three things to do; F-H3 runs only if G3 passes at H3 and the author signs off. Pilot trials are never pooled into F-H3. Run from the commit tagged prereg-act-h3.",
+  "golden": {
+    "name": "tabular-act-v2-h3",
+    "sha256": "744681c66737972363235f9694a16a3bf1411fdda849637befcbe4f9de1d2a15"
+  },
+  "fixture": {
+    "name": "distributor-ops-v2",
+    "content_sha256": "4baa6539de962e259aa20fb1099f04e20e257825dbc2528990f341cf30dd5277"
+  },
+  "runs": [
+    {
+      "run": "P-H3",
+      "purpose": "pilot after hardening step H3: gates G1-G3 of section 3",
+      "model": "anthropic:claude-haiku-5-5",
+      "effort": "medium",
+      "command": "cielo-bench --domain tabular_act_h3 run --models anthropic:claude-haiku-5-5 --conditions answer_check,act_check,act_blind --limit 24 --seed 20261208 --max-usd 8",
+      "pairs": "pairs 01-03 of every template (24)",
+      "trials": 648
+    },
+    {
+      "run": "F-H3",
+      "purpose": "confirmatory: C1 and C2, only if G3 passes at H3",
+      "model": "anthropic:claude-haiku-5-5",
+      "effort": "medium",
+      "command": "cielo-bench --domain tabular_act_h3 run --models anthropic:claude-haiku-5-5 --conditions answer_check,act_check,act_blind --seed 20261209 --max-usd 20",
+      "pairs": "all 48",
+      "trials": 1296
+    }
+  ]
+}

@@ -121,7 +121,7 @@ class TabularActDomain(Domain):
         ]
         for v in VERSIONS.values():
             path, manifest = self.fixtures_dir / v.schema.db_filename, self.fixtures_dir / v.schema.manifest_filename
-            if manifest.exists() and (path, manifest) not in checked:  # v2-h2 shares v2's fixture
+            if manifest.exists() and (path, manifest) not in checked:  # v2-h2 and v2-h3 share v2's fixture
                 checked.append((path, manifest))
         for path, manifest in checked:
             expected = json.loads(manifest.read_text(encoding="utf-8"))["file_sha256"]
@@ -232,4 +232,15 @@ class TabularActH2Domain(TabularActDomain):
         super().__init__(fixtures_dir, golden_path, version)
 
 
-__all__ = ["TabularActDomain", "TabularActH2Domain", "shared_prompt"]
+class TabularActH3Domain(TabularActDomain):
+    """The act domain at ``v2-h3``, hardening step H3 of the preregistration (``docs/prereg/act-addendum-h3.md``):
+    ``v2-h2`` with the request made the last of three things to do. Run it with ``--domain tabular_act_h3``."""
+
+    name = "tabular_act_h3"
+    title = TabularActDomain.title + " (hardening H3: the request is one step of a longer task)"
+
+    def __init__(self, fixtures_dir: Path | None = None, golden_path: Path | None = None, version: str = "v2-h3"):
+        super().__init__(fixtures_dir, golden_path, version)
+
+
+__all__ = ["TabularActDomain", "TabularActH2Domain", "TabularActH3Domain", "shared_prompt"]

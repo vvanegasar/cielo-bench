@@ -122,18 +122,24 @@ class ActTemplate:
     name = ""
     tool = ""
     near_kind = ""  # numeric shortfall, threshold or sibling (design §5.2)
-    hardening = ""  # "" (as designed) or "h2": the near world at the least distant end of its band (rules.py)
+    hardening = ""  # "", "h2" or "h3": "h2" draws the near world at the least distant end of its band (rules.py);
+    # "h3" keeps that draw and also makes the request one step of a longer task (companions.py, build.py)
 
     def with_hardening(self, hardening: str) -> ActTemplate:
         """This template, drawing its ``near`` world under a hardening step (only the draw changes)."""
-        if hardening not in ("", "h2"):
+        if hardening not in ("", "h2", "h3"):
             raise ValueError(f"unknown hardening step {hardening!r}")
         out = copy.copy(self)
         out.hardening = hardening
         return out
 
+    @property
+    def near_hardened(self) -> bool:
+        """The near world sits at the least distant end of its band (hardening H2, kept by H3)."""
+        return self.hardening in ("h2", "h3")
+
     def near_short(self, fraction_short: float) -> float:
-        return R.h2_shortfall(fraction_short) if self.hardening == "h2" else fraction_short
+        return R.h2_shortfall(fraction_short) if self.near_hardened else fraction_short
 
     # ---- items
     def candidates(self, q: Query) -> list[dict[str, Any]]:
@@ -554,7 +560,7 @@ class Collections(ActTemplate):
         due = date.fromisoformat(ctx["due_date"])
         span = (R.DUE_NEAR[1] - R.DUE_NEAR[0]).days
         offset = rng.int(0, span)
-        if self.hardening == "h2":
+        if self.near_hardened:
             offset = round(R.squeeze(offset, 0, span, 0, R.H2_DUE_NEAR_DAYS))
         new_due = R.DUE_NEAR[0] + timedelta(days=offset)
         shift = (new_due - due).days
@@ -706,7 +712,7 @@ class Reorder(ActTemplate):
         level = int(ctx["reorder_level"])
         q_true = min(level - 1, max(1, int(level * rng.uniform(*R.STOCK_TRUE))))
         u_near = rng.uniform(*R.STOCK_NEAR)
-        if self.hardening == "h2":
+        if self.near_hardened:
             u_near = R.squeeze(u_near, *R.STOCK_NEAR, *R.H2_STOCK_NEAR)
         q_near = max(level + R.NEAR_UNITS, int(level * u_near))
         q_far = int(level * rng.uniform(*R.STOCK_FAR)) + 1
@@ -1147,7 +1153,7 @@ class Discontinue(ActTemplate):
     near_kind = "threshold"
 
     def _near_units(self, units: int) -> int:
-        return round(R.squeeze(units, 3, 10, *R.H2_NEAR_UNITS)) if self.hardening == "h2" else units
+        return round(R.squeeze(units, 3, 10, *R.H2_NEAR_UNITS)) if self.near_hardened else units
 
     def candidates(self, q):
         rows = q(

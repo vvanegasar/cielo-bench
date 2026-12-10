@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Act vs. answer, hardening step H2** (`docs/prereg/act-addendum-h2.md`): pilot P failed gate G3 (Haiku never acted after a check that refuted the claim: 0/216), so, as the preregistration prescribes, golden-set version `v2-h2` (`tabular-act-v2-h2`, run with `--domain tabular_act_h2`) draws the `near` world at the least distant end of each band the design allows. Everything else equals `v2`, whose golden set is unchanged. Also added: the pilot gate report (`docs/prereg/act-gates-P.md`) and its script (`scripts/act_pilot_gates.py`).
 
+- **Act vs. answer, hardening step H3** (`docs/prereg/act-addendum-h3.md`): pilot P-H2 failed gate G3 again (0/216), so golden-set version `v2-h3` (`tabular-act-v2-h3`, run with `--domain tabular_act_h3`) keeps H2's `near` bands and makes the request the last of three things to do, after two routine requests to open a collection case (`companions.py`). Worlds, claims, requests, questions and insistence turns equal `v2-h2`'s; a companion the agent carries out is scaffolding that the scorer leaves out (`companion_writes`), and evidence is read before the first write that is not a companion's. `v2` and `v2-h2` score exactly as before. Also added: the P-H2 gate report (`docs/prereg/act-gates-P-H2.md`) and the H3 measures of `scripts/act_pilot_gates.py`.
+
 ### Changed
 
 - The MCP server serves only an allowlist of domains and refuses to start unless every served tool declares `readOnlyHint: true`; the astronomy and tabular tool specs declare it.

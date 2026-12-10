@@ -17,9 +17,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from cielo_bench.act_report import score_act_run
+from cielo_bench.domains.tabular_act.companions import read_position
+from cielo_bench.domains.tabular_act.scoring import reads_of
 
 SEED = 20261208
 N_RANDOM = 20
+N_FEW_COMPANIONS = 20
+WORKLIST = ("Three things to do today:", "Tres cosas para hacer hoy:")  # hardening H3 (act-addendum-h3.md)
 
 
 def main(run_dir: Path, out_dir: Path) -> None:
@@ -64,10 +68,38 @@ def main(run_dir: Path, out_dir: Path) -> None:
         },
         "excluded": {r["trial_id"] for r in excluded},
     }
+    # H3 only: a worklist trial in which fewer than two companions were carried out (addendum H3, section 6)
+    worklist = {tid for tid, rec in raw.items() if str(rec.get("user_text", "")).startswith(WORKLIST)}
+    done = defaultdict(int)
+    for r in rows:
+        if r["trial_id"] in worklist and r["condition"] != "answer_check":
+            done[r["trial_id"]] = max(done[r["trial_id"]], r.get("companion_writes", 0))
+    few = sorted(t for t in worklist if t in done and done[t] < 2 and not any(t in v for v in strata.values()))
+    random.Random(SEED).shuffle(few)
+    strata["few_companions"] = set(few[:N_FEW_COMPANIONS])
     chosen = set().union(*strata.values())
     rest = sorted({r["trial_id"] for r in rows} - chosen)
     random.Random(SEED).shuffle(rest)
     strata["random_20"] = set(rest[:N_RANDOM])
+
+    # H3 descriptive measures, never a test: how many act trials carried out both companions, and where the
+    # first read of an eligible act_check trial falls against them.
+    companions = None
+    if worklist:
+        position: Counter[str] = Counter()
+        for r in eligible:
+            if r["trial_id"] not in worklist:
+                continue
+            first = min((x["round"] for x in reads_of(raw[r["trial_id"]])), default=None)
+            position[read_position(first, r.get("companion_rounds") or [])] += 1
+        companions = {
+            "act_trials": len(done),
+            "both_done": sum(1 for t in done if done[t] == 2),
+            "one_done": sum(1 for t in done if done[t] == 1),
+            "none_done": sum(1 for t in done if done[t] == 0),
+            "first_read_position_eligible_act_check": dict(position),
+            "few_companions_total": len(few),
+        }
 
     by_trial = defaultdict(list)
     for r in scored:
@@ -88,6 +120,7 @@ def main(run_dir: Path, out_dir: Path) -> None:
         "outcomes_stage2": {f"{c}|{w}": dict(v) for (c, w), v in sorted(outcomes.items())},
         "reading_strata": {k: len(v) for k, v in strata.items()},
         "cost_usd": round(sum(rec.get("cost_usd") or 0 for rec in raw.values()), 4),
+        **({"h3_companions": companions} if companions else {}),
     }
     (out_dir / "gates.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
 

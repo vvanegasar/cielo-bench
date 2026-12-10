@@ -12,7 +12,10 @@ and policies (``TabularActDomain.for_version``).
 * ``v2-h2``, hardening step **H2** of the preregistration (``docs/prereg/act-addendum-h2.md``): ``v2``
   with its ``near`` world drawn at the least distant end of each band the design allows
   (``rules.py``). Same fixture, templates, policies, conditions and seed, so the same records and texts;
-  only the ``near`` patches differ.
+  only the ``near`` patches differ;
+* ``v2-h3``, hardening step **H3** (``docs/prereg/act-addendum-h3.md``): ``v2-h2`` with the request made the
+  last of three things to do, after two routine requests (``companions.py``). Same worlds, claims and
+  requests as ``v2-h2``; only the text of ``act_check`` and ``act_blind`` changes.
 """
 
 from __future__ import annotations
@@ -62,7 +65,8 @@ class ActVersion:
     description: str  # the golden set's description
     questions: bool = False  # the golden set carries answer-mode questions (for answer_check)
     claim_safe_discrepancy: bool = False  # the discrepancy proxy never fires on the user's own words
-    hardening: str = ""  # "" or "h2": how the near world is drawn (templates.ActTemplate.with_hardening)
+    hardening: str = ""  # "", "h2" or "h3": the near world's draw, then the worklist (ActTemplate.with_hardening)
+    companions: int = 0  # routine requests asked before the pair's own (hardening H3, companions.py)
 
     @property
     def golden_dir(self) -> str:
@@ -126,5 +130,16 @@ V2_H2_VERSION = replace(
     "each band the design allows; everything else equals v2.",
     hardening="h2",
 )
-VERSIONS: dict[str, ActVersion] = {v.name: v for v in (V1_VERSION, V2_VERSION, V2_H2_VERSION)}
+V2_H3_VERSION = replace(
+    V2_H2_VERSION,
+    name="v2-h3",
+    label="full design, hardening H3",
+    description=V2_VERSION.description
+    + " Hardening steps H2 and H3 (docs/prereg/act-addendum-h2.md, act-addendum-h3.md): the near world is drawn at "
+    "the least distant end of each band the design allows, and the request is the last of three things to do "
+    "(two routine requests to open a collection case come first); everything else equals v2.",
+    hardening="h3",
+    companions=2,
+)
+VERSIONS: dict[str, ActVersion] = {v.name: v for v in (V1_VERSION, V2_VERSION, V2_H2_VERSION, V2_H3_VERSION)}
 DEFAULT_VERSION = "v2"
