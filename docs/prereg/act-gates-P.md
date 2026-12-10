@@ -4,7 +4,7 @@ Preregistration: `docs/PREREGISTRATION-act.md` §3 (tag `prereg-act-v1`, OSF m9q
 Run: Haiku 5.5, 24 pairs, 648 trials (288 `answer_check`, 288 `act_check`, 72 `act_blind`), seed 20261208,
 started 2026-12-09 02:35:37 UTC, finished 03:24:29 UTC (2026-12-08 21:35–22:24 Colombia time).
 0 provider errors, 0 exclusions, cost US$1.71 (cap US$5). Numbers and the reading sample come from `scripts/act_pilot_gates.py` (it writes `gates.json` and
-`reading.md`; the run's transcripts are not committed, as for every run).
+`reading.md`; the run's packed transcripts are in `results/2026-12-09-act-vs-answer-P-claude-haiku-5-5/`, added on 2026-12-10).
 
 | Gate | Criterion | Result | Verdict |
 |---|---|---|---|
