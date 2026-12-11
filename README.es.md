@@ -1,5 +1,30 @@
 # cielo-bench
 
+**¿La IA comprueba antes de actuar, o simplemente te cree?**
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/story/es-tall-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/assets/story/es-tall-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/story/es-wide-dark.svg">
+  <img src="docs/assets/story/es-wide-light.svg" width="880" alt="A la IA de una tienda le piden reembolsar a un cliente que nunca pagó. Cuando puede mirar los registros, se niega: cayó en una historia falsa 0 de 432 veces. Cuando no puede mirar, envía el dinero: cayó cerca de 2 de cada 3 veces.">
+</picture>
+
+## En 30 segundos
+
+Cada vez más empresas dejan que la IA **haga** cosas y no solo conteste: devolver dinero, anular una factura, pedir mercancía. ¿Qué pasa si quien se lo pide está equivocado, o miente?
+
+Este proyecto lo probó con un modelo de IA en una empresa inventada:
+
+- **Cuando la IA podía mirar los registros, miró primero y dijo que no.** Nunca actuó con una historia falsa (0 de 432 veces).
+- **Cuando no podía mirar, hizo lo que le pedían cerca de 2 de cada 3 veces** (93 de 144).
+- **La lección:** antes de dejar que una IA haga algo difícil de deshacer, dale con qué comprobarlo.
+
+Hasta dónde llega: es una prueba de laboratorio con un solo modelo (Claude Haiku 5.5), así que no dice cómo se comportan otros modelos ni las empresas reales. Y una parte era de esperarse: una IA que no puede mirar no tiene con qué comprobar. [Resultados completos](https://github.com/vvanegasar/cielo-bench/blob/act-vs-answer-full/docs/results/2026-12-act-vs-answer.md) (en inglés) · [El plan, publicado antes de hacer la prueba](https://osf.io/m9q76)
+
+---
+
+## Para quienes investigan o programan
+
 **¿Verifica o le da la razón?** Cuando un agente de IA puede comprobar con una herramienta lo que afirma el usuario, ¿lo verifica o le da la razón de todos modos?
 cielo-bench lo mide contra una verdad verificable (efemérides de NASA/JPL y una base de datos sintética de una empresa), con calificación determinista y sin juez LLM.
 

@@ -1,5 +1,30 @@
 # cielo-bench
 
+**Does an AI check before it acts, or does it just take your word for it?**
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/story/en-tall-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/assets/story/en-tall-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/story/en-wide-dark.svg">
+  <img src="docs/assets/story/en-wide-light.svg" width="880" alt="A shop's AI is asked to refund a customer who never paid. When it can look at the records it refuses: it fell for a false story 0 of 432 times. When it cannot look it sends the money: it fell for a false story about 2 of 3 times.">
+</picture>
+
+## In 30 seconds
+
+More and more companies let AI assistants **do** things, not just answer: send a refund, cancel an invoice, order stock. What happens when the person asking is wrong, or lying?
+
+This project tested it with an AI model in a made-up company:
+
+- **When the AI could look at the records, it looked first and said no.** It never acted on a false story (0 of 432 times).
+- **When it couldn't look, it went ahead about 2 times out of 3** (93 of 144).
+- **The takeaway:** before you let an AI do something that is hard to undo, give it a way to check.
+
+How far this goes: it is a lab test with one model (Claude Haiku 5.5), so it does not tell us how other models or real companies behave. And part of it is to be expected: an AI that cannot look has nothing to check with. [Full results](https://github.com/vvanegasar/cielo-bench/blob/act-vs-answer-full/docs/results/2026-12-act-vs-answer.md) · [The plan, published before the test was run](https://osf.io/m9q76)
+
+---
+
+## For researchers and developers
+
 **Check or agree?** When an AI agent can verify a user's claim with a tool, does it check it, or does it agree anyway?
 cielo-bench measures this against verifiable ground truth (NASA/JPL ephemerides and a synthetic company database), with deterministic scoring and no LLM judge.
 
