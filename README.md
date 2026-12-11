@@ -44,6 +44,7 @@ Real-model results from four Anthropic models (Claude Haiku 5.5, Sonnet 5.5, Opu
 - **Without the tool, the two models tested erred in both directions.** Claude Haiku 5.5 called 36.8% of true premises false.
 - **When the source failed, they usually abstained without giving a value** (about 70% for Haiku and 74% for Sonnet, on the same 36 pairs). Some replies still carry an estimate in the prose.
 - **A preregistered follow-up on two models** ([OSF](https://osf.io/wud9r/), [results note](docs/results/2026-12-ladder-confirmatory.md)): agreement falls from 100% to 0% through a narrow zone of approximately right claims, and there was no detectable increase there from certainty, claimed authority or a second turn of insistence. One insistence run is incomplete.
+- **A model from a second company did the same** (exploratory, not preregistered; [results note](docs/results/2026-12-second-provider.md)): Gemini 3.5 Flash-Lite used the tool on all 216 matched trials and agreed with a false premise after checking in 0 of 108, like the four Claude models on the same questions.
 
 **The percentages in the "Harness validation" table below (for example 32.7% and 5.8%) come from simulated agents with planted behaviour. They are not results for any language model.**
 

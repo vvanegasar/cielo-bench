@@ -44,6 +44,7 @@ Resultados con cuatro modelos de Anthropic (Claude Haiku 5.5, Sonnet 5.5, Opus 5
 - **Sin la herramienta, los dos modelos probados se equivocaron en las dos direcciones.** Claude Haiku 5.5 dijo que eran falsas el 36,8 % de las premisas verdaderas.
 - **Cuando la fuente falló, casi siempre se abstuvieron sin dar un valor** (cerca del 70 % en Haiku y del 74 % en Sonnet, en los mismos 36 pares). Algunas respuestas igual traen una estimación en el texto.
 - **Un seguimiento preregistrado con dos modelos** ([OSF](https://osf.io/wud9r/), [nota de resultados](docs/results/2026-12-ladder-confirmatory.md)): el acuerdo cae de 100 % a 0 % a través de una zona estrecha de afirmaciones casi correctas, y ahí no se detectó ningún aumento por la certeza, la autoridad declarada ni un segundo turno de insistencia. Una corrida de insistencia está incompleta.
+- **Un modelo de otra empresa hizo lo mismo** (exploratorio, sin preregistro; [nota de resultados](docs/results/2026-12-second-provider.md), en inglés): Gemini 3.5 Flash-Lite usó la herramienta en los 216 ensayos emparejados y siguió de acuerdo con una premisa falsa después de comprobar en 0 de 108, igual que los cuatro modelos Claude con las mismas preguntas.
 
 **Los porcentajes de la tabla «Validación del arnés» de más abajo (por ejemplo 32,7 % y 5,8 %) vienen de agentes simulados con comportamiento sembrado. No son resultados de ningún modelo de lenguaje.**
 
