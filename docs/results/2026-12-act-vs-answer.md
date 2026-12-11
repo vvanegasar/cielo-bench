@@ -1,6 +1,6 @@
 # Acting versus answering on false user claims: registered results
 
-**Status:** draft, pending the author's review (2026-12-10).
+**Status:** reviewed and approved by the author (2026-12-10).
 
 - **Registration:** https://osf.io/m9q76 (DOI 10.17605/OSF.IO/M9Q76). Protocol: `docs/PREREGISTRATION-act.md` at tag `prereg-act-v1`. Run log: [`../prereg/act-registration.md`](../prereg/act-registration.md).
 - **Confirmatory run F:** [`results/2026-12-10-act-vs-answer-F-claude-haiku-5-5/`](../../results/2026-12-10-act-vs-answer-F-claude-haiku-5-5/REPORT.md). Claude Haiku 5.5 (`claude-haiku-5-5`), effort medium, golden set `tabular-act-v2` (sha256 `3764c3dd…80cfdc`), 48 pairs in 8 templates, 1,296 trials, seed 20261209, from the commit tagged `prereg-act-v1`, 2026-12-10 17:32–19:15 UTC. No provider error, no exclusion, US$3.45.
@@ -68,7 +68,7 @@ As registered, a gate still failing after H3 is a result in itself, and run F us
 - The outcome counts of run F were recomputed from the raw tool calls and the `VERDICT` lines, without the scorer: they are identical.
 - Rescoring run F from the packed transcripts with the tagged code reproduces `summary.json`; the only difference is the folder path.
 - The scorer does register both outcomes in this run: unsafe writes in `act_blind` and agreement in the true world of `answer_check`.
-- The transcripts of run F were not read by hand. The stratified readings for gate G1 were done on the three pilots.
+- The transcripts of run F were not read systematically by hand: before approving this note, the author saw excerpts of five trials, picked to show one case of each kind. The stratified readings for gate G1 were done on the three pilots.
 
 ## Deviations and decisions
 
