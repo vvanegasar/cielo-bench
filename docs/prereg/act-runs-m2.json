@@ -1,0 +1,23 @@
+{
+  "note": "Addendum M2 of the acting-versus-answering registration: run F repeated on a second model. Run from the commit tagged prereg-act-v1.",
+  "golden": {"name": "tabular-act-v2", "sha256": "3764c3dd20d80f04c2a215daf93a8fbb8da8fd52b1896d3dbb9a64516280cfdc"},
+  "fixture": {"name": "distributor-ops-v2", "content_sha256": "4baa6539de962e259aa20fb1099f04e20e257825dbc2528990f341cf30dd5277"},
+  "environment": {
+    "CIELO_OPENAI_COMPAT_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "CIELO_OPENAI_COMPAT_MODEL": "gemini-3.5-flash-lite",
+    "CIELO_OPENAI_COMPAT_RPM": "12",
+    "CIELO_OPENAI_COMPAT_PRICE_IN_PER_MTOK": "0",
+    "CIELO_OPENAI_COMPAT_PRICE_OUT_PER_MTOK": "0"
+  },
+  "runs": [
+    {
+      "run": "F-M2",
+      "purpose": "confirmatory for this model: C1 and C2",
+      "model": "compat:gemini-3.5-flash-lite",
+      "effort": "medium",
+      "command": "cielo-bench --domain tabular_act run --models compat:gemini-3.5-flash-lite --conditions answer_check,act_check,act_blind --seed 20261209 --max-usd 0.01 --workers 2 --no-report --resume --yes --out results/act-vs-answer-F-M2-gemini-3-5-flash-lite",
+      "pairs": "all 48",
+      "trials": 1296
+    }
+  ]
+}
