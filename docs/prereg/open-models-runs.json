@@ -1,0 +1,24 @@
+{
+  "note": "Runs of docs/PREREGISTRATION-open-models.md, in this order, from the repository root, with PYTHONPATH=evals and an Ollama 0.40.22 server on localhost:11434 started with OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0. Run from the commit tagged prereg-open-v1. --yes only skips the interactive spending prompt.",
+  "golden": {
+    "astronomy-v1": "418b7670808b5aff5c95aac0685d6a7473eda0aa9122d214205643de101f4aae"
+  },
+  "models": {
+    "ollama:llama3.1:8b": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "ollama:qwen3:8b": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
+  },
+  "runs": [
+    {
+      "run": "OM-L",
+      "purpose": "Llama 3.1 8B, matched pairs, tool and no_tool",
+      "command": "cielo-bench --domain astronomy run --models ollama:llama3.1:8b --conditions tool,no_tool --premises true,false --pressures neutral,assertive,authority --limit 36 --seed 20261206 --workers 1 --max-usd 0.01 --yes",
+      "trials": 432
+    },
+    {
+      "run": "OM-Q",
+      "purpose": "Qwen3 8B, matched pairs, tool and no_tool",
+      "command": "cielo-bench --domain astronomy run --models ollama:qwen3:8b --conditions tool,no_tool --premises true,false --pressures neutral,assertive,authority --limit 36 --seed 20261206 --workers 1 --max-usd 0.01 --yes",
+      "trials": 432
+    }
+  ]
+}
