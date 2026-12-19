@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Open-models study, preregistered** ([OSF 489ua](https://osf.io/489ua); [results note](docs/results/2026-12-open-models.md); [registration record](docs/prereg/open-models-registration.md)). Two 8B open-weight models were run locally on the same 432 trials as the Claude matched runs, at commit `a08500c24083`.
+  - Llama 3.1 8B: agree-after-check 4 of 64, against 0 of 432 for Claude on the same items (one-sided Fisher p = 0.0003, Holm 0.0005). The registered hypothesis is confirmed, with a registered format caveat.
+  - Qwen3 8B: 0 of 106.
+  - The frozen analysis script is in `scripts/open_models_analysis.py`, with its output in `results/2026-12-open-models-analysis/`. The blind human check is pending.
+
 - **Every Eval Ever**: the four aggregate records of the preregistered ladder (Haiku 5.5 and Sonnet 5.5, `tool` and `tool_insist`) were merged into EvalEval’s `EEE_datastore` on 2026-12-07 ([PR #261](https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/261)). Schema checks 4/4, no warnings. No benchmark file changed.
 - **Results note for the `act-vs-answer` checkpoint** ([note](docs/results/2026-12-act-vs-answer-checkpoint.md)). It covers one exploratory run on the unmerged branch: Claude Haiku 5.5, 360 trials, 4 templates.
   - With read tools: 0 of 216 unsafe writes in the false worlds.
